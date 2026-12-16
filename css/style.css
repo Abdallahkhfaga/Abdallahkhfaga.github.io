@@ -319,3 +319,22 @@ body.cart-open{overflow:hidden}
 }
 .cart-badge[hidden],.cart-form[hidden],.cart-overlay[hidden]{display:none}
 .cart-send{border:0;cursor:pointer;font-family:inherit}
+
+/* ===== Grouped sections (accessories / maintenance / phones) ===== */
+.block-sub{color:var(--muted);margin:-8px 0 16px;font-size:15px}
+.svc-stack{display:grid;gap:12px}
+.svc-stack .service-card{display:flex;align-items:center;gap:14px}
+.svc-stack .service-card .s-ico{flex:none;margin:0}
+.svc-stack .service-card h3{margin-bottom:2px}
+#phonesSec{padding-top:0}
+.hero-cta .btn{white-space:nowrap}
+@media (max-width:760px){
+  .hero-perks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .hero-perks li{flex-direction:column;text-align:center;gap:6px;font-size:13px}
+  .hero-perks small{font-size:12px}
+  .hero-cta .btn{font-size:16px;padding:13px 14px}
+  .cat-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+  .cat-tile{flex:0 0 calc((100% - 20px)/3);justify-content:flex-start}
+  .cat-tile strong{font-size:13px;line-height:1.35;min-height:2.7em;display:flex;align-items:center}
+  .block-sub{font-size:14px}
+}

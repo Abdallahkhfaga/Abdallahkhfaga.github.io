@@ -14,7 +14,7 @@ let currentCat = 'all', query = '', shown = PAGE;
 const waNumber = () => (S.whatsapp || '201007100312').replace(/\D/g, '');
 const waLink = (text) => `https://wa.me/${waNumber()}?text=${encodeURIComponent(text)}`;
 const shopName = () => S.shop_name || 'خفاجة ستور';
-const money = (n) => `${Number(n).toLocaleString('ar-EG')} ج.م`;
+const money = (n) => `${Number(n).toLocaleString('en-US')} ج.م`;
 const showPrices = () => S.show_prices === 'yes';
 
 /* ---------- shopping cart (kept in this browser only) ---------- */
@@ -52,7 +52,7 @@ function renderCart() {
   const lines = cartLines();
   const box = $('#cartItems'), sum = $('#cartSum'), form = $('#cartForm');
   if (!lines.length) {
-    box.innerHTML = '<div class="cart-empty"><span>🛒</span><p>السلة فاضية</p><a href="#products" class="btn btn-ghost" data-close-cart>تسوّق دلوقتي</a></div>';
+    box.innerHTML = '<div class="cart-empty"><span>🛒</span><p>السلة فاضية</p><a href="#products" class="btn btn-ghost" data-close-cart>تسوّق الآن</a></div>';
     sum.innerHTML = ''; form.hidden = true; return;
   }
   form.hidden = false;
@@ -120,6 +120,7 @@ function applySettings() {
   set('aboutText', S.about);
   set('addressText', S.address);
   set('hoursText', S.hours);
+  set('footHours', S.hours);
   set('deliveryText', S.delivery);
   if (S.rating) set('heroBadge', `⭐ ${S.rating} على جوجل من ${S.rating_count || ''} تقييم`);
   const phones = [S.phone1, S.phone2, S.phone3].filter(Boolean);
@@ -152,10 +153,10 @@ function renderCatTiles() {
     <button class="cat-tile" data-cat="${esc(c.id)}">
       <span class="c-ico">${catIcon(c.id)}</span>
       <strong>${esc(c.name)}</strong>
-      <small>${counts[c.id].toLocaleString('ar-EG')} منتج</small>
+      <small>${counts[c.id]} منتج</small>
     </button>`).join('');
   const foot = $('#footCats');
-  if (foot) foot.innerHTML = CATS.filter(c => counts[c.id]).slice(0, 6).map(c =>
+  if (foot) foot.innerHTML = CATS.filter(c => counts[c.id]).map(c =>
     `<li><button data-cat="${esc(c.id)}">${esc(c.name)}</button></li>`).join('');
 }
 

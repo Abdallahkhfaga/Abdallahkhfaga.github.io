@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=14">
+  <link rel="stylesheet" href="css/style.css?v=15">
 </head>
 <body>
 
@@ -29,7 +29,7 @@
       <a href="#home">الرئيسية</a>
       <a href="#cats">الأقسام</a>
       <a href="#products">المنتجات</a>
-      <a href="#services">خدماتنا</a>
+      <a href="#services">الصيانة والسوفت وير</a>
       <a href="#reviews">آراء العملاء</a>
       <a href="#contact">تواصل معنا</a>
       <a href="admin.html" class="nav-login">🔒 تسجيل الدخول</a>
@@ -60,22 +60,17 @@
         <li><span class="perk-ico">🚚</span><span>توصيل<small>لأي مكان</small></span></li>
       </ul>
       <div class="hero-cta">
-        <a href="#products" class="btn btn-gold">تسوّق دلوقتي <span aria-hidden="true">‹</span></a>
+        <a href="#products" class="btn btn-gold">تسوّق الآن <span aria-hidden="true">‹</span></a>
         <a href="https://wa.me/201007100312" target="_blank" rel="noopener" class="btn btn-ghost">كلمنا واتساب</a>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ===== Perks row ===== -->
-<section class="container perks" aria-label="مميزات المحل">
-  <div class="perk"><span>🔧</span><h3>مركز صيانة متخصص</h3></div>
-  <div class="perk"><span>✅</span><h3>منتجات أصلية ومعتمدة</h3></div>
-</section>
-
 <!-- ===== Categories ===== -->
 <section class="container block" id="cats">
-  <div class="block-head"><h2>تصفّح الأقسام</h2></div>
+  <div class="block-head"><h2>أقسام الإكسسوارات</h2></div>
+  <p class="block-sub">✅ منتجات أصلية ومعتمدة: إكسسوارات موبايل وكمبيوتر ودش.</p>
   <div class="cat-grid" id="catGrid"></div>
 </section>
 
@@ -94,13 +89,21 @@
   <div class="more-wrap"><button class="btn btn-ghost" id="moreBtn" hidden>اعرض منتجات أكتر</button></div>
 </section>
 
-<!-- ===== Services ===== -->
+<!-- ===== Maintenance & software ===== -->
 <section class="container block" id="services">
-  <div class="block-head"><h2>خدماتنا</h2></div>
-  <div class="services-grid">
-    <div class="service-card"><span class="s-ico">🔧</span><h3>صيانة موبايلات</h3><p>شاشات، باغات، بطاريات وآيسيهات. والفحص على الطبيعة في المحل.</p></div>
-    <div class="service-card"><span class="s-ico">💻</span><h3>سوفت وير</h3><p>سوفت وير وفك شفرات للموبايلات.</p></div>
-    <div class="service-card"><span class="s-ico">📱</span><h3>موبايلات</h3><p>بيع وشراء واستبدال، جديد ومستعمل. اسألنا على المتاح النهارده.</p></div>
+  <div class="block-head"><h2>الصيانة والسوفت وير</h2></div>
+  <p class="block-sub">🔧 مركز صيانة متخصص، والفحص على الطبيعة في المحل.</p>
+  <div class="svc-stack">
+    <div class="service-card"><span class="s-ico">🔧</span><div><h3>صيانة موبايلات</h3><p>شاشات، باغات، بطاريات وآيسيهات. وضمان 3 شهور على القطع الأصلية.</p></div></div>
+    <div class="service-card"><span class="s-ico">💻</span><div><h3>سوفت وير</h3><p>سوفت وير وفك شفرات للموبايلات.</p></div></div>
+  </div>
+</section>
+
+<!-- ===== Phones ===== -->
+<section class="container block" id="phonesSec">
+  <div class="block-head"><h2>الموبايلات</h2></div>
+  <div class="svc-stack">
+    <div class="service-card"><span class="s-ico">📱</span><div><h3>بيع وشراء واستبدال</h3><p>موبايلات جديد ومستعمل. اسألنا على المتاح النهارده.</p></div></div>
   </div>
 </section>
 
@@ -140,7 +143,7 @@
     <div class="contact-card">
       <div class="info-item"><span class="info-ico">📞</span><div><strong>التليفون / واتساب</strong><span id="phones"><a href="tel:+201007100312" dir="ltr">01007100312</a></span></div></div>
       <div class="info-item"><span class="info-ico">📍</span><div><strong>العنوان</strong><span id="addressText">العاشر من رمضان / مجاوره 71 امام اسكان ال70</span></div></div>
-      <div class="info-item"><span class="info-ico">🕒</span><div><strong>مواعيد الشغل</strong><span id="hoursText">كل يوم من 10 الصبح لـ 12 بالليل، والجمعة من 1 الضهر لـ 12 بالليل. بنقفل وقت الصلاة.</span></div></div>
+      <div class="info-item"><span class="info-ico">🕒</span><div><strong>مواعيد العمل</strong><span id="hoursText">كل يوم من 10 صباحًا لـ 12 مساءً، والجمعة من 1 ظهرًا لـ 12 مساءً. بنقفل وقت الصلاة.</span></div></div>
       <div class="info-item"><span class="info-ico">🚚</span><div><strong>التوصيل</strong><span id="deliveryText">بنوصّل لأي مكان، وسعر التوصيل حسب المكان.</span></div></div>
       <div class="socials">
         <a id="lnkFb" href="https://www.facebook.com/495116853695547" target="_blank" rel="noopener" class="social">Facebook</a>
@@ -173,7 +176,7 @@
     <div class="f-brand">
       <img src="images/logo.jpg" alt="لوجو خفاجة ستور" class="f-logo">
       <p>خفاجة ستور: موبايلات وإكسسوارات وصيانة في العاشر من رمضان.</p>
-      <p class="f-hours">🕒 كل يوم 10 الصبح لـ 12 بالليل، والجمعة من 1 الضهر</p>
+      <p class="f-hours">🕒 <span id="footHours">كل يوم من 10 صباحًا لـ 12 مساءً، والجمعة من 1 ظهرًا لـ 12 مساءً. بنقفل وقت الصلاة.</span></p>
     </div>
     <div>
       <h4>تسوّق</h4>
@@ -182,7 +185,7 @@
     <div>
       <h4>المحل</h4>
       <ul>
-        <li><a href="#services">خدماتنا</a></li>
+        <li><a href="#services">الصيانة والسوفت وير</a></li>
         <li><a href="#reviews">آراء العملاء</a></li>
         <li><a href="#contact">العنوان والمواعيد</a></li>
         <li><a href="admin.html">تسجيل الدخول</a></li>
@@ -230,7 +233,7 @@
 
 <script src="js/vendor/supabase.js"></script>
 <script src="js/config.js?v=10"></script>
-<script src="js/app.js?v=13"></script>
+<script src="js/app.js?v=14"></script>
 <script src="js/chat.js?v=10"></script>
 </body>
 </html>
