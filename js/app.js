@@ -16,6 +16,7 @@ const waLink = (text) => `https://wa.me/${waNumber()}?text=${encodeURIComponent(
 const shopName = () => S.shop_name || 'خفاجة ستور';
 const money = (n) => `${Number(n).toLocaleString('en-US')} ج.م`;
 const showPrices = () => S.show_prices === 'yes';
+const countLabel = (n) => n === 1 ? 'منتج واحد' : n === 2 ? 'منتجين' : (n >= 3 && n <= 10) ? `${n} منتجات` : `${n} منتج`;
 
 /* ---------- shopping cart (kept in this browser only) ---------- */
 let CART = {};
@@ -153,7 +154,7 @@ function renderCatTiles() {
     <button class="cat-tile" data-cat="${esc(c.id)}">
       <span class="c-ico">${catIcon(c.id)}</span>
       <strong>${esc(c.name)}</strong>
-      <small>${counts[c.id]} منتج</small>
+      <small>${countLabel(counts[c.id])}</small>
     </button>`).join('');
   const foot = $('#footCats');
   if (foot) foot.innerHTML = CATS.filter(c => counts[c.id]).map(c =>
@@ -166,8 +167,12 @@ function pickCat(cat, scroll) {
 }
 
 function filtered() {
-  const q = norm(query.trim());
-  return PRODUCTS.filter(p => (currentCat === 'all' || p.category_id === currentCat) && (!q || norm(p.name).includes(q)));
+  const words = norm(query.trim()).split(/\s+/).filter(Boolean);
+  return PRODUCTS.filter(p => {
+    if (currentCat !== 'all' && p.category_id !== currentCat) return false;
+    const name = norm(p.name);
+    return words.every(w => name.includes(w));
+  });
 }
 
 function renderProducts() {
@@ -193,7 +198,7 @@ function renderProducts() {
       </div>
     </article>`;
   }).join('') || `<p class="empty">مفيش منتج بالاسم ده، اسألنا واتساب وهنرد عليك.</p>`;
-  $('#prodCount').textContent = `${list.length} منتج`;
+  $('#prodCount').textContent = countLabel(list.length);
   $('#moreBtn').hidden = list.length <= shown;
 }
 
@@ -268,10 +273,19 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   const bn = $('#bnChat');
   if (bn) bn.addEventListener('click', () => { const f = document.querySelector('.chat-float'); if (f) f.click(); });
-  $('#prodSearch').addEventListener('input', (e) => { query = e.target.value; shown = PAGE; renderProducts(); trackSearch(query); });
+  $('#prodSearch').addEventListener('input', (e) => {
+    query = e.target.value; shown = PAGE;
+    if (query.trim() && currentCat !== 'all') { currentCat = 'all'; renderFilters(); }
+    renderProducts(); trackSearch(query);
+  });
   $('#moreBtn').addEventListener('click', () => { shown += PAGE; renderProducts(); });
   $('#menuBtn').addEventListener('click', () => $('#mainNav').classList.toggle('open'));
   $$('#mainNav a').forEach(a => a.addEventListener('click', () => $('#mainNav').classList.remove('open')));
+  document.addEventListener('click', (e) => {
+    const nav = $('#mainNav');
+    if (nav.classList.contains('open') && !e.target.closest('#mainNav') && !e.target.closest('#menuBtn')) nav.classList.remove('open');
+  });
+  window.addEventListener('scroll', () => { const nav = $('#mainNav'); if (nav.classList.contains('open') && window.scrollY > 0) nav.classList.remove('open'); }, { passive: true });
   $('#contactForm').addEventListener('submit', sendContact);
   $('#productsGrid').addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (b) addToCart(b.dataset.add); });
   $('#cartBtn').addEventListener('click', openCart);

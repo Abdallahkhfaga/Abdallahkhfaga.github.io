@@ -337,3 +337,13 @@ body.cart-open{overflow:hidden}
   .cat-tile strong{font-size:13px;line-height:1.35;min-height:2.7em;display:flex;align-items:center}
   .block-sub{font-size:14px}
 }
+
+/* ===== Review fixes ===== */
+[hidden]{display:none!important}
+.hero-text h1{text-wrap:balance}
+.review strong{display:inline-block;unicode-bidi:isolate}
+#phonesSec,#services,#cats,#products,#reviews,#contact{scroll-margin-top:120px}
+@media (max-width:760px){
+  .block-head{flex-wrap:wrap;row-gap:6px}
+  .block-head .count{font-size:14px}
+}
