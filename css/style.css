@@ -81,7 +81,7 @@ input,textarea{font-family:inherit;font-size:16px}
 .hero-cta{display:flex;flex-wrap:wrap;gap:12px}
 
 /* ===== Perks row ===== */
-.perks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.perks{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
 .perk{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 10px;text-align:center}
 .perk span{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 8px;border-radius:12px;background:rgba(224,176,79,.12);font-size:21px}
 .perk h3{font-size:15px;font-weight:700;line-height:1.4}
@@ -127,7 +127,7 @@ input,textarea{font-family:inherit;font-size:16px}
 .more-wrap{text-align:center;margin-top:20px}
 
 /* services */
-.services-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .service-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
 .s-ico{display:grid;place-items:center;width:50px;height:50px;border-radius:14px;background:rgba(224,176,79,.12);font-size:24px;margin-bottom:10px}
 .service-card h3{font-size:18px;margin-bottom:4px}
@@ -214,6 +214,7 @@ input,textarea{font-family:inherit;font-size:16px}
 @media (max-width:1000px){
   .products-grid{grid-template-columns:repeat(3,1fr)}
   .services-grid{grid-template-columns:repeat(2,1fr)}
+  .service-card:last-child{grid-column:1/-1}
   .about-card{grid-template-columns:1fr}
 }
 
@@ -237,7 +238,7 @@ input,textarea{font-family:inherit;font-size:16px}
   .hero-perks li{font-size:14px}
   .hero-cta .btn{flex:1}
 
-  .perks{grid-template-columns:repeat(3,1fr);gap:8px}
+  .perks{grid-template-columns:repeat(2,1fr);gap:8px}
   .perk{padding:12px 6px}
   .perk h3{font-size:13px}
   .cat-grid{grid-template-columns:repeat(3,1fr);gap:10px}
