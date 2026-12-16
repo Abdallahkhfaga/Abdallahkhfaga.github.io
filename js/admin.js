@@ -50,11 +50,12 @@ async function checkSession() {
   loadRules();
   await loadAll();
   if (location.hash === '#key') openKeyCard();
+  if (location.hash === '#rules') openKeyCard('rForm');
 }
-function openKeyCard() {
+function openKeyCard(id = 'kForm') {
   const t = document.querySelector('.tab[data-tab="settings"]');
   if (t) t.click();
-  setTimeout(() => { const f = document.getElementById('kForm'); if (f) { f.scrollIntoView({ behavior: 'smooth', block: 'start' }); f.style.outline = '3px solid #d4a94a'; } }, 300);
+  setTimeout(() => { const f = document.getElementById(id); if (f) { f.scrollIntoView({ behavior: 'smooth', block: 'start' }); f.style.outline = '3px solid #d4a94a'; } }, 300);
 }
 function setMode(signup) {
   signupMode = signup;
