@@ -51,7 +51,7 @@ function setMode(signup) {
   signupMode = signup;
   $('#loginTitle').textContent = signup ? 'اعمل حساب الأدمن' : 'تسجيل الدخول';
   $('#loginBtn').textContent = signup ? 'اعمل الحساب' : 'دخول';
-  $('#toggleMode').textContent = signup ? 'عندي حساب، عايز أدخل' : 'أول مرة؟ اعمل حسابك';
+  if ($('#toggleMode')) $('#toggleMode').textContent = signup ? 'عندي حساب، عايز أدخل' : 'أول مرة؟ اعمل حسابك';
   $('#password').autocomplete = signup ? 'new-password' : 'current-password';
   $('#pwHint').hidden = !signup;
   $('#loginMsg').textContent = '';
@@ -274,7 +274,7 @@ async function onSaveSettings(e) {
 document.addEventListener('DOMContentLoaded', () => {
   setMode(false);
   $('#loginForm').addEventListener('submit', onLogin);
-  $('#toggleMode').addEventListener('click', () => setMode(!signupMode));
+  $('#toggleMode')?.addEventListener('click', () => setMode(!signupMode));
   $('#logoutBtn').addEventListener('click', async () => { await db.auth.signOut(); show('loginView'); });
   $$('.tab').forEach(t => t.addEventListener('click', () => {
     $$('.tab').forEach(x => x.classList.toggle('active', x === t));
