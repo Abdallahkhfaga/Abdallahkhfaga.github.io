@@ -57,7 +57,7 @@ function renderProducts() {
         <h3 class="p-name">${esc(p.name)}</h3>
         ${p.description ? `<p class="p-desc">${esc(p.description)}</p>` : ''}
         ${showPrices && p.price != null ? `<span class="p-price">${Number(p.price).toLocaleString('ar-EG')} ج.م</span>` : ''}
-        <a class="ask-btn" target="_blank" rel="noopener"
+        <a class="ask-btn" target="_blank" rel="noopener" data-pid="${p.id}"
            href="${esc(waLink(`أهلاً ${shopName()}، عايز أسأل على: ${p.name}`))}">💬 ${showPrices && p.price != null ? 'اطلب على واتساب' : 'اسأل على السعر'}</a>
       </div>
     </article>`).join('') || `<p class="empty">مفيش منتج بالاسم ده، اسألنا واتساب وهنرد عليك.</p>`;
@@ -83,12 +83,35 @@ async function load() {
   renderFilters(); renderProducts();
 }
 
+/* ---------- anonymous visit stats (no personal data) ---------- */
+const isOwner = () => Object.keys(localStorage).some(k => k.startsWith('sb-') && k.endsWith('-auth-token'));
+function visitorId() {
+  let v = localStorage.getItem('kh_vid');
+  if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)).slice(0, 36); localStorage.setItem('kh_vid', v); }
+  return v;
+}
+function track(kind, extra = {}) {
+  try {
+    if (isOwner()) return;
+    db.from('site_events').insert({ kind, visitor: visitorId(), ...extra }).then(() => {}, () => {});
+  } catch (e) {}
+}
+let searchTimer, lastSearch = '';
+function trackSearch(q) {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    const t = q.trim().slice(0, 80);
+    if (t.length >= 2 && t !== lastSearch) { lastSearch = t; track('search', { detail: t }); }
+  }, 1500);
+}
+
 function sendContact(e) {
   e.preventDefault();
   const name = $('#cName').value.trim();
   const msg = $('#cMsg').value.trim();
   if (!name || !msg) return toast('اكتب اسمك ورسالتك الأول');
   const url = waLink(`أهلاً ${shopName()}، أنا ${name}\n${msg}`);
+  track('contact');
   const w = window.open(url, '_blank');
   if (w) w.opener = null; else location.href = url;
 }
@@ -107,11 +130,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const b = e.target.closest('.filter-btn'); if (!b) return;
     currentCat = b.dataset.cat; shown = PAGE; renderFilters(); renderProducts();
   });
-  $('#prodSearch').addEventListener('input', (e) => { query = e.target.value; shown = PAGE; renderProducts(); });
+  $('#prodSearch').addEventListener('input', (e) => { query = e.target.value; shown = PAGE; renderProducts(); trackSearch(query); });
   $('#moreBtn').addEventListener('click', () => { shown += PAGE; renderProducts(); });
   $('#menuBtn').addEventListener('click', () => $('#mainNav').classList.toggle('open'));
   $$('#mainNav a').forEach(a => a.addEventListener('click', () => $('#mainNav').classList.remove('open')));
   $('#contactForm').addEventListener('submit', sendContact);
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="https://wa.me/"]'); if (!a) return;
+    const pid = Number(a.dataset.pid);
+    track('whatsapp', pid ? { product_id: pid } : {});
+  });
+  try { if (!sessionStorage.getItem('kh_seen')) { sessionStorage.setItem('kh_seen', '1'); track('visit'); } } catch (e) {}
   load();
 });
 }

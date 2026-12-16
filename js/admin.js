@@ -45,6 +45,7 @@ async function checkSession() {
   const { data, error } = await db.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle();
   if (error || !data) return show('pendingView');
   show('panelView');
+  loadStats();
   await loadAll();
 }
 function setMode(signup) {
@@ -270,6 +271,34 @@ async function onSaveSettings(e) {
   toast(r.error ? arErr(r.error) : 'بيانات المحل اتحفظت ✔');
 }
 
+/* ---------- stats ---------- */
+let STATS = null, statPeriod = 'today';
+const num = (n) => Number(n || 0).toLocaleString('ar-EG');
+const escS = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function loadStats() {
+  const { data, error } = await db.rpc('shop_stats');
+  if (error) return toast(arErr(error));
+  STATS = data; renderStats();
+}
+function renderStats() {
+  if (!STATS) return;
+  const p = (STATS.periods || {})[statPeriod] || {};
+  $('#kVisitors').textContent = num(p.visitors);
+  $('#kVisits').textContent = num(p.visits);
+  $('#kWa').textContent = num(p.whatsapp);
+  $('#kSearch').textContent = num(p.searches);
+  const days = STATS.daily || [];
+  const max = Math.max(1, ...days.map(d => d.visitors));
+  $('#stDaily').innerHTML = days.map(d => {
+    const dt = new Date(d.day + 'T12:00:00');
+    const lbl = dt.toLocaleDateString('ar-EG', { day: 'numeric', month: 'numeric' });
+    return `<div class="bar"><span class="bv">${num(d.visitors)}</span><i style="height:${Math.round(d.visitors / max * 100)}%"></i><small>${escS(lbl)}</small></div>`;
+  }).join('');
+  const li = (arr, key) => arr.length ? arr.map(x => `<li><span>${escS(x[key])}</span><b>${num(x.n)}</b></li>`).join('') : '<li class="none">لسه مفيش</li>';
+  $('#stProducts').innerHTML = li(STATS.top_products || [], 'name');
+  $('#stSearches').innerHTML = li(STATS.top_searches || [], 'q');
+}
+
 /* ---------- start ---------- */
 document.addEventListener('DOMContentLoaded', () => {
   setMode(false);
@@ -279,6 +308,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $$('.tab').forEach(t => t.addEventListener('click', () => {
     $$('.tab').forEach(x => x.classList.toggle('active', x === t));
     $$('.tabpane').forEach(p => { p.hidden = p.id !== 'tab-' + t.dataset.tab; });
+    if (t.dataset.tab === 'stats') loadStats();
   }));
   $('#pSearch').addEventListener('input', () => { shown = PAGE; renderProducts(); });
   $('#pCat').addEventListener('change', () => { shown = PAGE; renderProducts(); });
@@ -296,6 +326,13 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#cList').addEventListener('click', onCatClick);
   $('#cAdd').addEventListener('submit', onCatAdd);
   $('#sForm').addEventListener('submit', onSaveSettings);
+  $('#stRefresh').addEventListener('click', loadStats);
+  $('#stPeriods').addEventListener('click', (e) => {
+    const b = e.target.closest('.per'); if (!b) return;
+    statPeriod = b.dataset.p;
+    $$('.per').forEach(x => x.classList.toggle('active', x === b));
+    renderStats();
+  });
   db.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') show('loginView'); });
   checkSession();
 });

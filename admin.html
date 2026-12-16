@@ -42,13 +42,47 @@
 <!-- ===== Panel ===== -->
 <main id="panelView" class="wrap" hidden>
   <nav class="tabs">
-    <button class="tab active" data-tab="products">المنتجات</button>
+    <button class="tab active" data-tab="stats">الإحصائيات</button>
+    <button class="tab" data-tab="products">المنتجات</button>
     <button class="tab" data-tab="cats">الأقسام</button>
     <button class="tab" data-tab="settings">بيانات المحل</button>
   </nav>
 
+  <!-- Stats -->
+  <section id="tab-stats" class="tabpane">
+    <div class="row stats-head">
+      <h2 class="grow">إحصائيات الموقع</h2>
+      <button class="btn ghost" id="stRefresh" type="button">تحديث</button>
+    </div>
+    <div class="periods" id="stPeriods">
+      <button class="per active" data-p="today">النهارده</button>
+      <button class="per" data-p="week">آخر 7 أيام</button>
+      <button class="per" data-p="month">آخر 30 يوم</button>
+      <button class="per" data-p="all">من الأول</button>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><strong id="kVisitors">-</strong><span>زائر</span></div>
+      <div class="kpi"><strong id="kVisits">-</strong><span>زيارة</span></div>
+      <div class="kpi"><strong id="kWa">-</strong><span>طلب / سؤال واتساب</span></div>
+      <div class="kpi"><strong id="kSearch">-</strong><span>بحث في المنتجات</span></div>
+    </div>
+    <div class="card">
+      <h2>الزوار آخر 14 يوم</h2>
+      <div class="bars" id="stDaily"></div>
+    </div>
+    <div class="card">
+      <h2>أكتر منتجات اتسأل عليها (آخر 30 يوم)</h2>
+      <ol class="toplist" id="stProducts"></ol>
+    </div>
+    <div class="card">
+      <h2>أكتر حاجات الناس دوّرت عليها (آخر 30 يوم)</h2>
+      <ol class="toplist" id="stSearches"></ol>
+    </div>
+    <p class="muted">"طلب / سؤال واتساب" يعني حد داس على زرار واتساب من الموقع. زياراتك إنت وإنت داخل على حسابك مش بتتحسب.</p>
+  </section>
+
   <!-- Products -->
-  <section id="tab-products" class="tabpane">
+  <section id="tab-products" class="tabpane" hidden>
     <div class="tools">
       <input type="search" id="pSearch" placeholder="دوّر على منتج">
       <select id="pCat"></select>
