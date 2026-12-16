@@ -237,10 +237,10 @@
 
 <div class="toast" id="toast"></div>
 
+<script>(()=>{const f=window.fetch;window.fetch=async(...a)=>{const r=await f(...a);const u=String(a[0]&&a[0].url||a[0]);if(!u.includes('/rest/v1/products'))return r;const j=await r.clone().json();if(Array.isArray(j))j.forEach(p=>{if(p.id==143){p.offer_price=350;p.offer_until='2026-12-18';}});return new Response(JSON.stringify(j),{status:r.status,headers:r.headers});};})();</script>
 <script src="js/vendor/supabase.js"></script>
 <script src="js/config.js?v=11"></script>
 <script src="js/app.js?v=16"></script>
-<script>const iv=setInterval(()=>{const p=PRODUCTS.find(x=>x.id==143);if(!p)return;clearInterval(iv);p.offer_price=350;p.offer_until='2026-12-18';renderFilters();pickCat('offers',true);},500);</script>
 <script src="js/chat.js?v=10"></script>
 </body>
 </html>
