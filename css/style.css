@@ -362,3 +362,4 @@ html[dir="ltr"] .info-item{flex-direction:row}
 .footer-end{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .footer .login-link{color:#cfd3de;opacity:.75;font-size:14px;text-decoration:underline}
 .footer .login-link:hover{color:var(--gold-2);opacity:1}
+.main-nav a.nav-login{color:var(--gold-2)}
