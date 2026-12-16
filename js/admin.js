@@ -55,7 +55,7 @@ async function checkSession() {
 function openKeyCard(id = 'kForm') {
   const t = document.querySelector('.tab[data-tab="settings"]');
   if (t) t.click();
-  setTimeout(() => { const f = document.getElementById(id); if (f) { f.scrollIntoView({ behavior: 'smooth', block: 'start' }); f.style.outline = '3px solid #d4a94a'; } }, 300);
+  setTimeout(() => { const f = document.getElementById(id); if (f) { f.scrollIntoView({ behavior: 'smooth', block: 'start' }); f.style.outline = '3px solid #e0b04f'; } }, 300);
 }
 function setMode(signup) {
   signupMode = signup;

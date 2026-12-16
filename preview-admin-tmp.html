@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex"><title>PREVIEW لوحة التحكم | خفاجة ستور</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0e1117">
+  <link rel="icon" href="images/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css?v=8">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a href="./" class="brand"><img src="images/logo.jpg" alt=""><span class="brand-text"><strong>خفاجة ستور</strong><small>لوحة التحكم</small></span></a>
+    <button id="logoutBtn" class="btn ghost">خروج</button>
+  </div>
+</header>
+
+<!-- ===== Login ===== -->
+<section id="loginView" class="wrap card narrow">
+  <h1 id="loginTitle">تسجيل الدخول</h1>
+  <form id="loginForm" autocomplete="on">
+    <label>الإيميل<input type="email" id="email" required autocomplete="username" inputmode="email" dir="ltr"></label>
+    <label>الباسورد<input type="password" id="password" required minlength="8" autocomplete="current-password" dir="ltr"></label>
+    <p id="pwHint" class="muted" hidden>الباسورد 8 حروف أو أرقام على الأقل. اكتبه في مكان آمن، ومتبعتهوش لحد.</p>
+    <button class="btn primary full" id="loginBtn" type="submit">دخول</button>
+  </form>
+  <p id="loginMsg" class="msg" role="status"></p>
+</section>
+
+<!-- ===== Waiting for activation ===== -->
+<section id="pendingView" class="wrap card narrow" hidden>
+  <h1>حسابك اتعمل</h1>
+  <p>الحساب ده لسه مش مفعّل كأدمن. لو ده حساب المحل، قول لـ Claude في الشات إنك عملت الحساب، وهيفعّله.</p>
+</section>
+
+<!-- ===== Panel ===== -->
+<main id="panelView" class="wrap">
+  <nav class="tabs">
+    <button class="tab active" data-tab="stats">الإحصائيات</button>
+    <button class="tab" data-tab="products">المنتجات</button>
+    <button class="tab" data-tab="cats">الأقسام</button>
+    <button class="tab" data-tab="settings">بيانات المحل</button>
+  </nav>
+
+  <!-- Stats -->
+  <section id="tab-stats" class="tabpane">
+    <div class="row stats-head">
+      <h2 class="grow">إحصائيات الموقع</h2>
+      <button class="btn ghost" id="stRefresh" type="button">تحديث</button>
+    </div>
+    <div class="periods" id="stPeriods">
+      <button class="per active" data-p="today">النهارده</button>
+      <button class="per" data-p="week">آخر 7 أيام</button>
+      <button class="per" data-p="month">آخر 30 يوم</button>
+      <button class="per" data-p="all">من الأول</button>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><strong id="kVisitors">12</strong><span>زائر</span></div>
+      <div class="kpi"><strong id="kVisits">30</strong><span>زيارة</span></div>
+      <div class="kpi"><strong id="kWa">5</strong><span>طلب / سؤال واتساب</span></div>
+      <div class="kpi"><strong id="kSearch">8</strong><span>بحث في المنتجات</span></div>
+      <div class="kpi"><strong id="kChat">3</strong><span>رسالة للشات</span></div>
+    </div>
+    <div class="card">
+      <h2>الزوار آخر 14 يوم</h2>
+      <div class="bars" id="stDaily"><div class="bar"><span class="bv">2</span><i style="height:16%"></i><small>12/10</small></div><div class="bar"><span class="bv">5</span><i style="height:40%"></i><small>12/11</small></div><div class="bar"><span class="bv">3</span><i style="height:24%"></i><small>12/12</small></div><div class="bar"><span class="bv">8</span><i style="height:64%"></i><small>12/13</small></div><div class="bar"><span class="bv">12</span><i style="height:96%"></i><small>12/14</small></div><div class="bar"><span class="bv">6</span><i style="height:48%"></i><small>12/15</small></div><div class="bar"><span class="bv">4</span><i style="height:32%"></i><small>12/16</small></div></div>
+    </div>
+    <div class="card">
+      <h2>أكتر منتجات اتسأل عليها (آخر 30 يوم)</h2>
+      <ol class="toplist" id="stProducts"><li><span>شاحن انكر 20 وات</span><b>4</b></li><li><span>سماعة ايربودز</span><b>2</b></li></ol>
+    </div>
+    <div class="card">
+      <h2>أكتر حاجات الناس دوّرت عليها (آخر 30 يوم)</h2>
+      <ol class="toplist" id="stSearches"><li class="none">لسه مفيش</li></ol>
+    </div>
+    <p class="muted">"طلب / سؤال واتساب" يعني حد داس على زرار واتساب من الموقع. زياراتك إنت وإنت داخل على حسابك مش بتتحسب.</p>
+  </section>
+
+  <!-- Products -->
+  <section id="tab-products" class="tabpane">
+    <div class="tools">
+      <input type="search" id="pSearch" placeholder="دوّر على منتج">
+      <select id="pCat"><option>كل الأقسام</option></select>
+      <button class="btn primary" id="addProduct">+ منتج جديد</button>
+    </div>
+    <p class="muted" id="pCount">894 منتج</p>
+    <div id="pList" class="plist"><button class="pitem"><span class="noimg">📷</span><span class="pinfo"><strong>شاحن انكر 20 وات تايب سي</strong><small>350 ج.م · شواحن</small></span></button><button class="pitem off"><span class="noimg">📷</span><span class="pinfo"><strong>جراب ايفون 13 شفاف</strong><small>120 ج.م · جرابات (مخفي)</small></span></button></div>
+    <div class="center"><button class="btn ghost" id="pMore" hidden>اعرض أكتر</button></div>
+  </section>
+
+  <!-- Categories -->
+  <section id="tab-cats" class="tabpane">
+    <div class="card">
+      <h2>الأقسام</h2>
+      <p class="muted">غيّر اسم القسم أو ترتيبه واضغط حفظ. القسم اللي هتمسحه، منتجاته هتفضل موجودة من غير قسم.</p>
+      <div id="cList"><div class="crow"><input value="شواحن"><input type="number" value="1"><button class="btn primary">حفظ</button><button class="btn danger-ghost">مسح</button></div></div>
+      <form id="cAdd" class="row">
+        <input id="cNewName" placeholder="اسم قسم جديد" required>
+        <button class="btn primary" type="submit">ضيف</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section id="tab-settings" class="tabpane">
+    <form id="sForm" class="card">
+      <h2>بيانات المحل</h2>
+      <div id="sFields"><label>المواعيد<input value="كل يوم من 10 صباحًا لـ 12 مساءً"></label></div>
+      <button class="btn primary full" type="submit">حفظ بيانات المحل</button>
+    </form>
+    <form id="rForm" class="card" autocomplete="off">
+      <h2>تعليمات الشات 🤖</h2>
+      <p class="muted">اكتب هنا أي حاجة عايز الشات يعرفها ويرد بيها على الزباين: أسعار، عروض، ضمان، أسئلة بتتكرر وردها. اكتب كل معلومة في سطر.</p>
+      <p class="muted" id="rStatus"></p>
+      <textarea id="rInput" rows="10" maxlength="8000" placeholder="مثال:&#10;لو حد سأل على تغيير شاشة آيفون 11 قوله السعر من 1500 جنيه.&#10;الضمان على الشواحن 3 شهور."></textarea>
+      <p class="muted"><span id="rCount">0</span> / 8000 حرف</p>
+      <button class="btn primary full" type="submit">حفظ التعليمات</button>
+      <p class="muted">التعليمات دي مش بتظهر لحد على الموقع، الشات بس هو اللي بيقراها. التعديل بيشتغل في خلال دقيقة.</p>
+    </form>
+    <form id="kForm" class="card" autocomplete="off">
+      <h2>مفتاح شات الـ AI</h2>
+      <p class="muted" id="kStatus">بنشوف حالة الشات…</p>
+      <label>المفتاح من جوجل<input type="password" id="kInput" autocomplete="off" spellcheck="false" dir="ltr" placeholder="الصق المفتاح هنا"></label>
+      <button class="btn primary full" type="submit">حفظ المفتاح</button>
+      <p class="muted">المفتاح بيتحفظ مخفي، ومحدش يقدر يشوفه بعد كده ولا حتى من لوحة التحكم.</p>
+    </form>
+  </section>
+</main>
+
+<!-- ===== Product editor ===== -->
+<div class="sheet" id="editor" hidden>
+  <form class="sheet-body" id="pForm">
+    <div class="sheet-head">
+      <h2 id="pFormTitle">منتج</h2>
+      <button class="btn ghost" type="button" id="closeEditor">إغلاق</button>
+    </div>
+    <div class="photo">
+      <img id="pPhoto" alt="" hidden>
+      <div id="pNoPhoto" class="nophoto">مفيش صورة</div>
+      <div class="row">
+        <label class="btn primary file">📷 صوّر أو اختار صورة<input type="file" id="pFile" accept="image/*" hidden></label>
+        <button class="btn danger-ghost" type="button" id="pRemovePhoto" hidden>شيل الصورة</button>
+      </div>
+    </div>
+    <label>اسم المنتج<input id="pName" required maxlength="200"></label>
+    <label>القسم<select id="pCategory"></select></label>
+    <label>السعر بالجنيه<input id="pPrice" type="number" min="0" step="0.5" inputmode="decimal" dir="ltr"></label>
+    <label>وصف (اختياري)<textarea id="pDesc" rows="3" maxlength="2000"></textarea></label>
+    <label class="check"><input type="checkbox" id="pVisible"> يظهر في الموقع</label>
+    <p id="pMsg" class="msg" role="status"></p>
+    <div class="row">
+      <button class="btn primary grow" type="submit" id="pSave">حفظ</button>
+      <button class="btn danger" type="button" id="pDelete" hidden>مسح المنتج</button>
+    </div>
+  </form>
+</div>
+
+<!-- ===== Confirm dialog ===== -->
+<div class="sheet" id="confirmBox" hidden>
+  <div class="sheet-body small">
+    <p id="confirmText"></p>
+    <div class="row">
+      <button class="btn danger grow" id="confirmYes">أيوه، امسح</button>
+      <button class="btn ghost grow" id="confirmNo">لا</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+</body>
+</html>
