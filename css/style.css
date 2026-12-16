@@ -264,3 +264,7 @@ input,textarea{font-family:inherit;font-size:16px}
   .bottom-nav span{font-size:20px;line-height:1.2}
   .bottom-nav .active{color:var(--gold-2)}
 }
+
+/* Google rating moved to the bottom */
+.rating-strip{text-align:center;padding-top:30px}
+.rating-strip .badge{font-size:16px;padding:8px 18px;margin:0}
