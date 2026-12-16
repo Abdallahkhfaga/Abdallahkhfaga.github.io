@@ -16,6 +16,11 @@ const waLink = (text) => `https://wa.me/${waNumber()}?text=${encodeURIComponent(
 const shopName = () => S.shop_name || 'خفاجة ستور';
 const money = (n) => `${Number(n).toLocaleString('en-US')} ج.م`;
 const showPrices = () => S.show_prices === 'yes';
+/* ---------- offers: a real lower price for a set time, set from the control panel ---------- */
+const cairoToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
+const onOffer = (p) => p.offer_price != null && p.price != null && Number(p.offer_price) < Number(p.price) && (!p.offer_until || p.offer_until >= cairoToday());
+const unitPrice = (p) => onOffer(p) ? Number(p.offer_price) : Number(p.price);
+const shortDate = (d) => { const [y, m, dd] = d.split('-'); return `${+dd}/${+m}`; };
 const countLabel = (n) => n === 1 ? 'منتج واحد' : n === 2 ? 'منتجين' : (n >= 3 && n <= 10) ? `${n} منتجات` : `${n} منتج`;
 
 /* ---------- shopping cart (kept in this browser only) ---------- */
@@ -60,12 +65,12 @@ function renderCart() {
   let total = 0, unpriced = 0;
   box.innerHTML = lines.map(({ id, qty, p }) => {
     const priced = showPrices() && p.price != null;
-    if (priced) total += Number(p.price) * qty; else unpriced++;
+    if (priced) total += unitPrice(p) * qty; else unpriced++;
     return `<div class="cart-item">
       <img src="${esc(p.image_path ? window.khImg(p.image_path) : 'images/logo.jpg')}" alt="" loading="lazy">
       <div class="ci-info">
         <strong>${esc(p.name)}</strong>
-        <span>${priced ? money(Number(p.price) * qty) : 'السعر هيتأكد على واتساب'}</span>
+        <span>${priced ? money(unitPrice(p) * qty) : 'السعر هيتأكد على واتساب'}</span>
       </div>
       <div class="ci-qty">
         <button type="button" data-inc="${esc(id)}" aria-label="زوّد">+</button>
@@ -101,8 +106,8 @@ function sendOrder(e) {
   let total = 0;
   const items = lines.map(({ qty, p }, i) => {
     const priced = showPrices() && p.price != null;
-    if (priced) total += Number(p.price) * qty;
-    return `${i + 1}. ${p.name} × ${qty}${priced ? ` = ${money(Number(p.price) * qty)}` : ' (اسأل على السعر)'}`;
+    if (priced) total += unitPrice(p) * qty;
+    return `${i + 1}. ${p.name} × ${qty}${priced ? ` = ${money(unitPrice(p) * qty)}${onOffer(p) ? ' (عرض)' : ''}` : ' (اسأل على السعر)'}`;
   });
   const msg = [`طلب جديد من موقع ${shopName()}`, '', ...items, '',
     `الإجمالي: ${total ? money(total) : 'هيتحدد'} (من غير التوصيل)`, '',
@@ -138,7 +143,7 @@ const CAT_ICONS = { acc_protect: '🛡️', chargers: '🔌', cables: '🔗', au
 const catIcon = (id) => CAT_ICONS[id] || '📦';
 
 function renderFilters() {
-  const all = [['all', 'الكل'], ...CATS.map(c => [c.id, c.name])];
+  const all = [['all', 'الكل'], ...(PRODUCTS.some(onOffer) ? [['offers', '🔥 العروض']] : []), ...CATS.map(c => [c.id, c.name])];
   $('#filters').innerHTML = all.map(([k, label]) =>
     `<button class="filter-btn${k === currentCat ? ' active' : ''}" data-cat="${esc(k)}">${esc(label)}</button>`).join('');
   const bar = $('#catBar');
@@ -169,7 +174,8 @@ function pickCat(cat, scroll) {
 function filtered() {
   const words = norm(query.trim()).split(/\s+/).filter(Boolean);
   return PRODUCTS.filter(p => {
-    if (currentCat !== 'all' && p.category_id !== currentCat) return false;
+    if (currentCat === 'offers') { if (!onOffer(p)) return false; }
+    else if (currentCat !== 'all' && p.category_id !== currentCat) return false;
     const name = norm(p.name);
     return words.every(w => name.includes(w));
   });
@@ -179,17 +185,20 @@ function renderProducts() {
   const list = filtered();
   $('#productsGrid').innerHTML = list.slice(0, shown).map(p => {
     const hasPrice = showPrices() && p.price != null;
+    const offer = hasPrice && onOffer(p);
     return `
     <article class="product">
-      <div class="p-img${p.image_path ? ' p-photo' : ' p-wait'}">${p.image_path
+      <div class="p-img${p.image_path ? ' p-photo' : ' p-wait'}">${offer ? '<span class="p-badge">عرض</span>' : ''}${p.image_path
         ? `<img src="${esc(window.khImg(p.image_path))}" alt="${esc(p.name)}" loading="lazy">`
         : `<img src="images/logo.jpg" alt="" loading="lazy"><span class="p-img-note">الصورة قريب</span>`}</div>
       <div class="p-body">
         <h3 class="p-name">${esc(p.name)}</h3>
         ${p.description ? `<p class="p-desc">${esc(p.description)}</p>` : ''}
         <div class="p-foot">
-          ${hasPrice ? `<span class="p-price">${money(p.price)}</span>` : '<span class="p-ask">اسأل على السعر</span>'}
+          ${offer ? `<span class="p-price">${money(p.offer_price)}</span><s class="p-old">بدل ${money(p.price)}</s>`
+            : hasPrice ? `<span class="p-price">${money(p.price)}</span>` : '<span class="p-ask">اسأل على السعر</span>'}
         </div>
+        ${offer && p.offer_until ? `<small class="p-until">العرض لحد ${shortDate(p.offer_until)}</small>` : ''}
         <div class="p-actions">
           <button type="button" class="add-btn${CART[p.id] ? ' in-cart' : ''}" data-add="${p.id}">${CART[p.id] ? `✓ في السلة (${CART[p.id]})` : '🛒 أضف للسلة'}</button>
           <a class="ask-btn" target="_blank" rel="noopener" data-pid="${p.id}" aria-label="اسأل على واتساب"
@@ -207,7 +216,7 @@ async function load() {
     const [s, c, p] = await Promise.all([
       db.from('settings').select('key,value'),
       db.from('categories').select('id,name,sort').order('sort'),
-      db.from('products').select('id,name,category_id,description,price,image_path,sort').eq('visible', true).order('sort').order('id'),
+      db.from('products').select('id,name,category_id,description,price,offer_price,offer_until,image_path,sort').eq('visible', true).order('sort').order('id'),
     ]);
     if (s.error || c.error || p.error) throw (s.error || c.error || p.error);
     S = Object.fromEntries(s.data.map(r => [r.key, r.value]));

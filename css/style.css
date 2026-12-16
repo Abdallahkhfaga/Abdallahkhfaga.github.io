@@ -347,3 +347,9 @@ body.cart-open{overflow:hidden}
   .block-head{flex-wrap:wrap;row-gap:6px}
   .block-head .count{font-size:14px}
 }
+
+/* ===== offers ===== */
+.p-badge{position:absolute;top:10px;right:10px;z-index:2;background:linear-gradient(135deg,#e5534b,#c0392b);color:#fff;font-weight:900;font-size:13px;padding:3px 12px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.p-foot{flex-wrap:wrap}
+.p-old{color:var(--muted);font-size:13px;white-space:nowrap}
+.p-until{color:#ff8a80;font-size:12px;font-weight:700}

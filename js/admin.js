@@ -96,10 +96,18 @@ async function loadAll() {
   CATS = c.data; PRODUCTS = p.data;
   fillCatSelects(); renderProducts(); renderCats(); loadSettings();
 }
+const cairoToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
+const onOffer = (p) => p.offer_price != null && p.price != null && Number(p.offer_price) < Number(p.price) && (!p.offer_until || p.offer_until >= cairoToday());
+/* أقرب جمعة جاية (أو النهارده لو النهارده جمعة)، عشان عروض المحل خميس وجمعة */
+function nextFriday() {
+  const t = cairoToday(), d = new Date(t + 'T12:00:00Z');
+  d.setUTCDate(d.getUTCDate() + ((5 - d.getUTCDay() + 7) % 7));
+  return d.toISOString().slice(0, 10);
+}
 const catName = (id) => (CATS.find(c => c.id === id) || {}).name || 'من غير قسم';
 function fillCatSelects() {
   const opts = CATS.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
-  $('#pCat').innerHTML = `<option value="all">كل الأقسام</option>${opts}<option value="none">من غير قسم</option>`;
+  $('#pCat').innerHTML = `<option value="all">كل الأقسام</option><option value="offers">🔥 اللي عليها عرض</option>${opts}<option value="none">من غير قسم</option>`;
   $('#pCategory').innerHTML = `<option value="">من غير قسم</option>${opts}`;
 }
 
@@ -107,7 +115,7 @@ function fillCatSelects() {
 function filteredProducts() {
   const q = norm($('#pSearch').value.trim()), cat = $('#pCat').value;
   return PRODUCTS.filter(p =>
-    (cat === 'all' || (cat === 'none' ? !p.category_id : p.category_id === cat)) &&
+    (cat === 'all' || (cat === 'offers' ? onOffer(p) : cat === 'none' ? !p.category_id : p.category_id === cat)) &&
     (!q || norm(p.name).includes(q)));
 }
 function renderProducts() {
@@ -117,7 +125,7 @@ function renderProducts() {
     <button class="pitem${p.visible ? '' : ' off'}" data-id="${p.id}">
       ${p.image_path ? `<img src="${esc(window.khImg(p.image_path))}" alt="" loading="lazy">` : `<span class="noimg">📷</span>`}
       <span class="pinfo"><strong>${esc(p.name)}</strong>
-        <small>${esc(catName(p.category_id))}${p.price != null ? ' · ' + Number(p.price).toLocaleString('ar-EG') + ' ج.م' : ''}${p.visible ? '' : ' · مخفي'}</small></span>
+        <small>${esc(catName(p.category_id))}${p.price != null ? ' · ' + Number(p.price).toLocaleString('ar-EG') + ' ج.م' : ''}${onOffer(p) ? ' · 🔥 عرض ' + Number(p.offer_price).toLocaleString('ar-EG') : ''}${p.visible ? '' : ' · مخفي'}</small></span>
     </button>`).join('') || '<p class="muted">مفيش منتجات بالبحث ده.</p>';
   $('#pMore').hidden = list.length <= shown;
 }
@@ -127,6 +135,8 @@ function openEditor(p) {
   $('#pName').value = p ? p.name : '';
   $('#pCategory').value = p ? (p.category_id || '') : ($('#pCat').value !== 'all' && $('#pCat').value !== 'none' ? $('#pCat').value : '');
   $('#pPrice').value = p && p.price != null ? p.price : '';
+  $('#pOffer').value = p && p.offer_price != null ? p.offer_price : '';
+  $('#pOfferUntil').value = p && p.offer_until ? p.offer_until : '';
   $('#pDesc').value = p ? (p.description || '') : '';
   $('#pVisible').checked = p ? p.visible : true;
   $('#pDelete').hidden = !p; $('#pMsg').textContent = ''; $('#pFile').value = '';
@@ -162,11 +172,17 @@ async function onSaveProduct(e) {
   e.preventDefault();
   const name = $('#pName').value.trim(); if (!name) return;
   const priceRaw = $('#pPrice').value.trim();
+  const offerRaw = $('#pOffer').value.trim();
+  if (offerRaw !== '' && (priceRaw === '' || Number(offerRaw) >= Number(priceRaw))) {
+    $('#pMsg').textContent = 'سعر العرض لازم يبقى أقل من السعر العادي.'; return;
+  }
   const row = {
     name, category_id: $('#pCategory').value || null,
     price: priceRaw === '' ? null : Number(priceRaw),
     description: $('#pDesc').value.trim() || null,
     visible: $('#pVisible').checked,
+    offer_price: offerRaw === '' ? null : Number(offerRaw),
+    offer_until: offerRaw === '' ? null : ($('#pOfferUntil').value || null),
   };
   $('#pSave').disabled = true; $('#pMsg').textContent = 'بيتحفظ...';
   try {
@@ -369,6 +385,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#addProduct').addEventListener('click', () => openEditor(null));
   $('#closeEditor').addEventListener('click', () => { $('#editor').hidden = true; });
   $('#pFile').addEventListener('change', onPickPhoto);
+  $('#pOffer').addEventListener('input', () => { if ($('#pOffer').value.trim() && !$('#pOfferUntil').value) $('#pOfferUntil').value = nextFriday(); });
   $('#pRemovePhoto').addEventListener('click', () => { newPhoto = null; removePhoto = true; setPhotoPreview(''); });
   $('#pForm').addEventListener('submit', onSaveProduct);
   $('#pDelete').addEventListener('click', onDeleteProduct);
