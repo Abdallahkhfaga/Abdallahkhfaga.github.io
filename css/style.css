@@ -326,7 +326,6 @@ body.cart-open{overflow:hidden}
 .svc-stack .service-card{display:flex;align-items:center;gap:14px}
 .svc-stack .service-card .s-ico{flex:none;margin:0}
 .svc-stack .service-card h3{margin-bottom:2px}
-#phonesSec{padding-top:0}
 .hero-cta .btn{white-space:nowrap}
 @media (max-width:760px){
   .hero-perks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
