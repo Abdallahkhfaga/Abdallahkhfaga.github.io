@@ -7,4 +7,5 @@ window.KH_CONFIG = {
   bucket: 'product-images'
 };
 window.khDb = window.supabase.createClient(window.KH_CONFIG.url, window.KH_CONFIG.key);
-window.khImg = (path) => path ? `${window.KH_CONFIG.url}/storage/v1/object/public/${window.KH_CONFIG.bucket}/${encodeURI(path)}` : '';
+/* الصورة إما في مخزن Supabase، أو جوه الموقع نفسه في فولدر images/products */
+window.khImg = (path) => !path ? '' : path.startsWith('images/') ? path : `${window.KH_CONFIG.url}/storage/v1/object/public/${window.KH_CONFIG.bucket}/${encodeURI(path)}`;
