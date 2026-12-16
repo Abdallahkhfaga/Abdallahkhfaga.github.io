@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=13">
+  <link rel="stylesheet" href="css/style.css?v=14">
 </head>
 <body>
 
@@ -35,6 +35,7 @@
       <a href="admin.html" class="nav-login">🔒 تسجيل الدخول</a>
     </nav>
     <div class="head-actions">
+      <button type="button" class="icon-btn cart-btn" id="cartBtn" aria-label="سلة التسوق">🛒<span class="cart-badge" id="cartBadge" hidden>0</span></button>
       <a href="https://wa.me/201007100312" target="_blank" rel="noopener" class="icon-btn" aria-label="واتساب">💬</a>
       <button class="icon-btn menu-btn" id="menuBtn" aria-label="القائمة">☰</button>
     </div>
@@ -203,11 +204,33 @@
 
 <a href="https://wa.me/201007100312" class="wa-float" target="_blank" rel="noopener" aria-label="واتساب"><span>💬</span></a>
 
+<!-- ===== Cart drawer ===== -->
+<div class="cart-overlay" id="cartOverlay" hidden></div>
+<aside class="cart-drawer" id="cartDrawer" aria-label="سلة التسوق" aria-hidden="true">
+  <div class="cart-head">
+    <h2>🛒 سلة التسوق</h2>
+    <button type="button" class="cart-close" id="cartClose" aria-label="اقفل السلة">✕</button>
+  </div>
+  <div class="cart-body">
+    <div id="cartItems"></div>
+    <div class="cart-sum" id="cartSum"></div>
+    <form class="cart-form" id="cartForm" novalidate>
+      <h3>بيانات التوصيل</h3>
+      <input type="text" id="oName" placeholder="اسمك" autocomplete="name" maxlength="60">
+      <input type="tel" id="oPhone" placeholder="رقم موبايلك" autocomplete="tel" inputmode="tel" maxlength="20">
+      <input type="text" id="oAddr" placeholder="العنوان بالتفصيل" autocomplete="street-address" maxlength="200">
+      <textarea id="oNote" rows="2" placeholder="ملاحظات (اختياري)" maxlength="300"></textarea>
+      <p class="cart-note">🚚 بنوصّل لأي مكان، وسعر التوصيل حسب المكان. الدفع عند الاستلام، وهنأكد معاك الطلب على واتساب.</p>
+      <button type="submit" class="btn btn-gold cart-send">ابعت الطلب على واتساب 💬</button>
+    </form>
+  </div>
+</aside>
+
 <div class="toast" id="toast"></div>
 
 <script src="js/vendor/supabase.js"></script>
 <script src="js/config.js?v=10"></script>
-<script src="js/app.js?v=11"></script>
+<script src="js/app.js?v=12"></script>
 <script src="js/chat.js?v=10"></script>
 </body>
 </html>

@@ -14,6 +14,104 @@ let currentCat = 'all', query = '', shown = PAGE;
 const waNumber = () => (S.whatsapp || '201007100312').replace(/\D/g, '');
 const waLink = (text) => `https://wa.me/${waNumber()}?text=${encodeURIComponent(text)}`;
 const shopName = () => S.shop_name || 'خفاجة ستور';
+const money = (n) => `${Number(n).toLocaleString('ar-EG')} ج.م`;
+const showPrices = () => S.show_prices === 'yes';
+
+/* ---------- shopping cart (kept in this browser only) ---------- */
+let CART = {};
+try { CART = JSON.parse(localStorage.getItem('kh_cart') || '{}') || {}; } catch (e) { CART = {}; }
+const saveCart = () => { try { localStorage.setItem('kh_cart', JSON.stringify(CART)); } catch (e) {} };
+const cartCount = () => Object.values(CART).reduce((a, b) => a + b, 0);
+const productById = (id) => PRODUCTS.find(p => String(p.id) === String(id));
+function cartLines() {
+  return Object.entries(CART).map(([id, qty]) => ({ id, qty, p: productById(id) })).filter(l => l.p && l.qty > 0);
+}
+function setQty(id, qty) {
+  qty = Math.max(0, Math.min(99, qty | 0));
+  if (qty) CART[id] = qty; else delete CART[id];
+  saveCart(); updateCartUI();
+}
+function addToCart(id) {
+  const p = productById(id); if (!p) return;
+  setQty(id, (CART[id] || 0) + 1);
+  toast(`اتضاف للسلة: ${p.name.length > 30 ? p.name.slice(0, 30) + '…' : p.name}`);
+  const b = $('#cartBtn'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
+}
+function updateCartUI() {
+  const n = cartCount();
+  const badge = $('#cartBadge');
+  badge.hidden = !n; badge.textContent = n > 99 ? '99+' : n;
+  $$('[data-add]').forEach(b => {
+    const q = CART[b.dataset.add];
+    b.classList.toggle('in-cart', !!q);
+    b.textContent = q ? `✓ في السلة (${q})` : '🛒 أضف للسلة';
+  });
+  renderCart();
+}
+function renderCart() {
+  const lines = cartLines();
+  const box = $('#cartItems'), sum = $('#cartSum'), form = $('#cartForm');
+  if (!lines.length) {
+    box.innerHTML = '<div class="cart-empty"><span>🛒</span><p>السلة فاضية</p><a href="#products" class="btn btn-ghost" data-close-cart>تسوّق دلوقتي</a></div>';
+    sum.innerHTML = ''; form.hidden = true; return;
+  }
+  form.hidden = false;
+  let total = 0, unpriced = 0;
+  box.innerHTML = lines.map(({ id, qty, p }) => {
+    const priced = showPrices() && p.price != null;
+    if (priced) total += Number(p.price) * qty; else unpriced++;
+    return `<div class="cart-item">
+      <img src="${esc(p.image_path ? window.khImg(p.image_path) : 'images/logo.jpg')}" alt="" loading="lazy">
+      <div class="ci-info">
+        <strong>${esc(p.name)}</strong>
+        <span>${priced ? money(Number(p.price) * qty) : 'السعر هيتأكد على واتساب'}</span>
+      </div>
+      <div class="ci-qty">
+        <button type="button" data-inc="${esc(id)}" aria-label="زوّد">+</button>
+        <b>${qty}</b>
+        <button type="button" data-dec="${esc(id)}" aria-label="قلّل">−</button>
+      </div>
+      <button type="button" class="ci-del" data-del="${esc(id)}" aria-label="شيل من السلة">🗑️</button>
+    </div>`;
+  }).join('');
+  sum.innerHTML = `<div class="cs-row"><span>عدد القطع</span><b>${cartCount()}</b></div>
+    <div class="cs-row cs-total"><span>الإجمالي</span><b>${total ? money(total) : '—'}</b></div>
+    ${unpriced ? `<p class="cs-hint">${unpriced === 1 ? 'منتج واحد' : unpriced + ' منتجات'} من غير سعر، وهنقولك سعره على واتساب.</p>` : ''}
+    <p class="cs-hint">الإجمالي من غير التوصيل.</p>`;
+}
+function openCart() {
+  renderCart();
+  $('#cartOverlay').hidden = false;
+  $('#cartDrawer').classList.add('open'); $('#cartDrawer').setAttribute('aria-hidden', 'false');
+  document.body.classList.add('cart-open');
+}
+function closeCart() {
+  $('#cartOverlay').hidden = true;
+  $('#cartDrawer').classList.remove('open'); $('#cartDrawer').setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('cart-open');
+}
+function sendOrder(e) {
+  e.preventDefault();
+  const lines = cartLines(); if (!lines.length) return;
+  const name = $('#oName').value.trim(), phone = $('#oPhone').value.trim(), addr = $('#oAddr').value.trim(), note = $('#oNote').value.trim();
+  if (!name) return toast('اكتب اسمك الأول');
+  if (phone.replace(/\D/g, '').length < 10) return toast('اكتب رقم موبايل صحيح');
+  if (!addr) return toast('اكتب العنوان');
+  let total = 0;
+  const items = lines.map(({ qty, p }, i) => {
+    const priced = showPrices() && p.price != null;
+    if (priced) total += Number(p.price) * qty;
+    return `${i + 1}. ${p.name} × ${qty}${priced ? ` = ${money(Number(p.price) * qty)}` : ' (اسأل على السعر)'}`;
+  });
+  const msg = [`🛒 طلب جديد من موقع ${shopName()}`, '', ...items, '',
+    `الإجمالي: ${total ? money(total) : 'هيتحدد'} (من غير التوصيل)`, '',
+    `الاسم: ${name}`, `الموبايل: ${phone}`, `العنوان: ${addr}`, ...(note ? [`ملاحظات: ${note}`] : [])].join('\n');
+  track('whatsapp', { detail: 'طلب من السلة' });
+  const url = waLink(msg);
+  const w = window.open(url, '_blank');
+  if (w) w.opener = null; else location.href = url;
+  toast('افتح واتساب ودوس إرسال عشان الطلب يوصلنا');
+}
 
 function applySettings() {
   const set = (id, v) => { const el = document.getElementById(id); if (el && v) el.textContent = v; };
@@ -73,9 +171,8 @@ function filtered() {
 
 function renderProducts() {
   const list = filtered();
-  const showPrices = S.show_prices === 'yes';
   $('#productsGrid').innerHTML = list.slice(0, shown).map(p => {
-    const hasPrice = showPrices && p.price != null;
+    const hasPrice = showPrices() && p.price != null;
     return `
     <article class="product">
       <div class="p-img${p.image_path ? ' p-photo' : ' p-wait'}">${p.image_path
@@ -85,8 +182,11 @@ function renderProducts() {
         <h3 class="p-name">${esc(p.name)}</h3>
         ${p.description ? `<p class="p-desc">${esc(p.description)}</p>` : ''}
         <div class="p-foot">
-          ${hasPrice ? `<span class="p-price">${Number(p.price).toLocaleString('ar-EG')} ج.م</span>` : '<span class="p-ask">اسأل على السعر</span>'}
-          <a class="ask-btn" target="_blank" rel="noopener" data-pid="${p.id}" aria-label="${hasPrice ? 'اطلب على واتساب' : 'اسأل على السعر'}"
+          ${hasPrice ? `<span class="p-price">${money(p.price)}</span>` : '<span class="p-ask">اسأل على السعر</span>'}
+        </div>
+        <div class="p-actions">
+          <button type="button" class="add-btn${CART[p.id] ? ' in-cart' : ''}" data-add="${p.id}">${CART[p.id] ? `✓ في السلة (${CART[p.id]})` : '🛒 أضف للسلة'}</button>
+          <a class="ask-btn" target="_blank" rel="noopener" data-pid="${p.id}" aria-label="اسأل على واتساب"
              href="${esc(waLink(`أهلاً ${shopName()}، عايز ${hasPrice ? 'أطلب' : 'أسأل على'}: ${p.name}`))}">💬</a>
         </div>
       </div>
@@ -111,7 +211,7 @@ async function load() {
   } catch (e) {
     $('#prodLoading').textContent = 'مقدرناش نحمّل المنتجات دلوقتي. كلمنا واتساب وهنرد عليك.';
   }
-  renderFilters(); renderCatTiles(); renderProducts();
+  renderFilters(); renderCatTiles(); renderProducts(); updateCartUI();
 }
 
 /* ---------- anonymous visit stats (no personal data) ---------- */
@@ -172,6 +272,20 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#menuBtn').addEventListener('click', () => $('#mainNav').classList.toggle('open'));
   $$('#mainNav a').forEach(a => a.addEventListener('click', () => $('#mainNav').classList.remove('open')));
   $('#contactForm').addEventListener('submit', sendContact);
+  $('#productsGrid').addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (b) addToCart(b.dataset.add); });
+  $('#cartBtn').addEventListener('click', openCart);
+  $('#cartClose').addEventListener('click', closeCart);
+  $('#cartOverlay').addEventListener('click', closeCart);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCart(); });
+  $('#cartItems').addEventListener('click', (e) => {
+    const t = e.target.closest('button,a'); if (!t) return;
+    if (t.dataset.inc) setQty(t.dataset.inc, (CART[t.dataset.inc] || 0) + 1);
+    else if (t.dataset.dec) setQty(t.dataset.dec, (CART[t.dataset.dec] || 0) - 1);
+    else if (t.dataset.del) setQty(t.dataset.del, 0);
+    else if (t.hasAttribute('data-close-cart')) closeCart();
+  });
+  $('#cartForm').addEventListener('submit', sendOrder);
+  window.addEventListener('storage', (e) => { if (e.key === 'kh_cart') { try { CART = JSON.parse(e.newValue || '{}') || {}; } catch (x) { CART = {}; } updateCartUI(); } });
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href^="https://wa.me/"]'); if (!a) return;
     const pid = Number(a.dataset.pid);
