@@ -34,10 +34,36 @@ function applySettings() {
   $$('a[href^="https://wa.me/"]').forEach(a => { if (!a.href.includes('?')) a.href = `https://wa.me/${waNumber()}`; });
 }
 
+const CAT_ICONS = { acc_protect: '🛡️', chargers: '🔌', cables: '🔗', audio: '🎧', watch: '⌚', car: '🚗', storage: '💾', stands: '📸', pc: '💻', dish: '📡', other: '🔋' };
+const catIcon = (id) => CAT_ICONS[id] || '📦';
+
 function renderFilters() {
   const all = [['all', 'الكل'], ...CATS.map(c => [c.id, c.name])];
   $('#filters').innerHTML = all.map(([k, label]) =>
     `<button class="filter-btn${k === currentCat ? ' active' : ''}" data-cat="${esc(k)}">${esc(label)}</button>`).join('');
+  const bar = $('#catBar');
+  if (bar) bar.innerHTML = all.map(([k, label]) =>
+    `<button data-cat="${esc(k)}"${k === currentCat ? ' class="active"' : ''}>${esc(label)}</button>`).join('');
+}
+
+function renderCatTiles() {
+  const counts = {};
+  PRODUCTS.forEach(p => { counts[p.category_id] = (counts[p.category_id] || 0) + 1; });
+  const grid = $('#catGrid');
+  if (grid) grid.innerHTML = CATS.filter(c => counts[c.id]).map(c => `
+    <button class="cat-tile" data-cat="${esc(c.id)}">
+      <span class="c-ico">${catIcon(c.id)}</span>
+      <strong>${esc(c.name)}</strong>
+      <small>${counts[c.id].toLocaleString('ar-EG')} منتج</small>
+    </button>`).join('');
+  const foot = $('#footCats');
+  if (foot) foot.innerHTML = CATS.filter(c => counts[c.id]).slice(0, 6).map(c =>
+    `<li><button data-cat="${esc(c.id)}">${esc(c.name)}</button></li>`).join('');
+}
+
+function pickCat(cat, scroll) {
+  currentCat = cat; shown = PAGE; renderFilters(); renderProducts();
+  if (scroll) document.getElementById('products').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function filtered() {
@@ -48,7 +74,9 @@ function filtered() {
 function renderProducts() {
   const list = filtered();
   const showPrices = S.show_prices === 'yes';
-  $('#productsGrid').innerHTML = list.slice(0, shown).map(p => `
+  $('#productsGrid').innerHTML = list.slice(0, shown).map(p => {
+    const hasPrice = showPrices && p.price != null;
+    return `
     <article class="product">
       <div class="p-img${p.image_path ? ' p-photo' : ' p-wait'}">${p.image_path
         ? `<img src="${esc(window.khImg(p.image_path))}" alt="${esc(p.name)}" loading="lazy">`
@@ -56,11 +84,14 @@ function renderProducts() {
       <div class="p-body">
         <h3 class="p-name">${esc(p.name)}</h3>
         ${p.description ? `<p class="p-desc">${esc(p.description)}</p>` : ''}
-        ${showPrices && p.price != null ? `<span class="p-price">${Number(p.price).toLocaleString('ar-EG')} ج.م</span>` : ''}
-        <a class="ask-btn" target="_blank" rel="noopener" data-pid="${p.id}"
-           href="${esc(waLink(`أهلاً ${shopName()}، عايز أسأل على: ${p.name}`))}">💬 ${showPrices && p.price != null ? 'اطلب على واتساب' : 'اسأل على السعر'}</a>
+        <div class="p-foot">
+          ${hasPrice ? `<span class="p-price">${Number(p.price).toLocaleString('ar-EG')} ج.م</span>` : '<span class="p-ask">اسأل على السعر</span>'}
+          <a class="ask-btn" target="_blank" rel="noopener" data-pid="${p.id}" aria-label="${hasPrice ? 'اطلب على واتساب' : 'اسأل على السعر'}"
+             href="${esc(waLink(`أهلاً ${shopName()}، عايز ${hasPrice ? 'أطلب' : 'أسأل على'}: ${p.name}`))}">💬</a>
+        </div>
       </div>
-    </article>`).join('') || `<p class="empty">مفيش منتج بالاسم ده، اسألنا واتساب وهنرد عليك.</p>`;
+    </article>`;
+  }).join('') || `<p class="empty">مفيش منتج بالاسم ده، اسألنا واتساب وهنرد عليك.</p>`;
   $('#prodCount').textContent = `${list.length} منتج`;
   $('#moreBtn').hidden = list.length <= shown;
 }
@@ -80,7 +111,7 @@ async function load() {
   } catch (e) {
     $('#prodLoading').textContent = 'مقدرناش نحمّل المنتجات دلوقتي. كلمنا واتساب وهنرد عليك.';
   }
-  renderFilters(); renderProducts();
+  renderFilters(); renderCatTiles(); renderProducts();
 }
 
 /* ---------- anonymous visit stats (no personal data) ---------- */
@@ -128,8 +159,14 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#year').textContent = new Date().getFullYear();
   $('#filters').addEventListener('click', (e) => {
     const b = e.target.closest('.filter-btn'); if (!b) return;
-    currentCat = b.dataset.cat; shown = PAGE; renderFilters(); renderProducts();
+    pickCat(b.dataset.cat, false);
   });
+  ['#catBar', '#catGrid', '#footCats'].forEach(sel => {
+    const box = $(sel); if (!box) return;
+    box.addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (b) pickCat(b.dataset.cat, true); });
+  });
+  const bn = $('#bnChat');
+  if (bn) bn.addEventListener('click', () => { const f = document.querySelector('.chat-float'); if (f) f.click(); });
   $('#prodSearch').addEventListener('input', (e) => { query = e.target.value; shown = PAGE; renderProducts(); trackSearch(query); });
   $('#moreBtn').addEventListener('click', () => { shown += PAGE; renderProducts(); });
   $('#menuBtn').addEventListener('click', () => $('#mainNav').classList.toggle('open'));

@@ -2,238 +2,211 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>خفاجة ستور | موبايلات وإكسسوارات وصيانة - العاشر من رمضان</title>
-  <meta name="claude:search" content="موقع محل موبايلات وإكسسوارات وصيانة بالعربي. فيه أقسام المنتجات بزرار سؤال على واتساب، تقييمات العملاء من جوجل، العنوان والمواعيد والخريطة. Mobile phone shop website in Arabic, dark navy and gold.">
-  <meta name="description" content="خفاجة ستور في العاشر من رمضان: إكسسوارات موبايل وكمبيوتر ودش، موبايلات مستعمل، صيانة وسوفت وير موبايلات. مجاورة 71 أمام إسكان مجاورة 70. واتساب 01007100312">
+  <meta name="description" content="خفاجة ستور في العاشر من رمضان: إكسسوارات موبايل وكمبيوتر ودش، موبايلات، صيانة وسوفت وير موبايلات. مجاورة 71 أمام إسكان مجاورة 70. واتساب 01007100312">
   <meta property="og:title" content="خفاجة ستور | Khfaga Store">
-  <meta property="og:description" content="إكسسوارات، موبايلات مستعمل، صيانة وسوفت وير موبايلات في العاشر من رمضان">
+  <meta property="og:description" content="إكسسوارات، موبايلات، صيانة وسوفت وير موبايلات في العاشر من رمضان">
   <meta property="og:image" content="images/logo.jpg">
-  <meta name="theme-color" content="#1b2030">
+  <meta name="theme-color" content="#0e1117">
   <link rel="icon" href="images/logo.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=6">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body>
 
 <!-- ===== Header ===== -->
 <header class="site-header" id="top">
-  <div class="container nav-wrap">
-    <a href="#top" class="brand">
+  <div class="container head-row">
+    <a href="#top" class="brand" aria-label="خفاجة ستور">
       <img src="images/logo.jpg" alt="لوجو خفاجة ستور" class="brand-logo">
-      <span class="brand-text">
-        <strong>خفاجة ستور</strong>
-        <small>Khfaga Store</small>
-      </span>
+      <span class="brand-text"><strong>خفاجة ستور</strong><small>Khfaga Store</small></span>
     </a>
-
     <nav class="main-nav" id="mainNav">
       <a href="#home">الرئيسية</a>
+      <a href="#cats">الأقسام</a>
       <a href="#products">المنتجات</a>
       <a href="#services">خدماتنا</a>
       <a href="#reviews">آراء العملاء</a>
       <a href="#contact">تواصل معنا</a>
       <a href="admin.html" class="nav-login">🔒 تسجيل الدخول</a>
     </nav>
-
-    <div class="nav-actions">
-      <button class="menu-btn" id="menuBtn" aria-label="القائمة">☰</button>
+    <div class="head-actions">
+      <a href="https://wa.me/201007100312" target="_blank" rel="noopener" class="icon-btn" aria-label="واتساب">💬</a>
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="القائمة">☰</button>
     </div>
   </div>
+  <div class="cat-bar" id="catBar" aria-label="الأقسام"></div>
 </header>
 
+<main>
 <!-- ===== Hero ===== -->
-<section class="hero" id="home">
-  <div class="container hero-grid">
+<section class="container hero" id="home">
+  <div class="hero-card">
+    <div class="hero-visual">
+      <div class="glow"></div>
+      <img src="images/logo.jpg" alt="لوجو خفاجة ستور" class="hero-logo">
+    </div>
     <div class="hero-text">
       <span class="badge" id="heroBadge">⭐ 4.5 على جوجل من 24 تقييم</span>
       <h1 id="heroTitle">كل حاجة للموبايل في مكان واحد</h1>
-      <p class="hero-sub" id="heroSub">إكسسوارات موبايل وكمبيوتر ودش، موبايلات مستعمل، صيانة وسوفت وير الموبايلات، في العاشر من رمضان.</p>
-      <div class="hero-cta">
-        <a href="#products" class="btn btn-gold">شوف المنتجات</a>
-        <a href="https://wa.me/201007100312" target="_blank" rel="noopener" class="btn btn-outline">كلمنا واتساب</a>
-      </div>
-      <ul class="hero-points">
-        <li>✔ أسعار مناسبة لكل الفئات</li>
-        <li>✔ مركز صيانة متخصص</li>
-        <li>✔ اسأل على أي حاجة واتساب</li>
+      <p class="hero-sub" id="heroSub">إكسسوارات موبايل وكمبيوتر ودش، موبايلات، صيانة وسوفت وير الموبايلات، في العاشر من رمضان.</p>
+      <ul class="hero-perks">
+        <li><span class="perk-ico">🛡️</span><span>ضمان 3 شهور<small>على القطع الأصلية</small></span></li>
+        <li><span class="perk-ico">🔄</span><span>استبدال<small>خلال 14 يوم</small></span></li>
+        <li><span class="perk-ico">🚚</span><span>توصيل<small>لأي مكان</small></span></li>
       </ul>
-    </div>
-    <div class="hero-visual">
-      <img src="images/logo.jpg" alt="لوجو خفاجة ستور" class="hero-logo">
+      <div class="hero-cta">
+        <a href="#products" class="btn btn-gold">تسوّق دلوقتي <span aria-hidden="true">‹</span></a>
+        <a href="https://wa.me/201007100312" target="_blank" rel="noopener" class="btn btn-ghost">كلمنا واتساب</a>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- ===== Services ===== -->
-<section class="section section-light" id="services">
-  <div class="container">
-    <h2 class="section-title">خدماتنا</h2>
-    <p class="section-sub">في خفاجة كل اللي محتاجه هتلاقيه</p>
-    <div class="services-grid">
-      <div class="service-card c1">
-        <div class="service-icon">🎧</div>
-        <h3>إكسسوارات</h3>
-        <p>جرابات، اسكرينات، شواحن، كابلات، سماعات وباور بانك، وقسم خاص لإكسسوارات الكمبيوتر والدش.</p>
-      </div>
-      <div class="service-card c2">
-        <div class="service-icon">📱</div>
-        <h3>موبايلات مستعمل</h3>
-        <p>اسألنا على الأجهزة المتاحة عندنا النهارده وأسعارها.</p>
-      </div>
-      <div class="service-card c3">
-        <div class="service-icon">🔧</div>
-        <h3>صيانة</h3>
-        <p>مركز صيانة متخصص لكل أجهزة الموبايل، وجهازك عندنا في إيد أمينة.</p>
-      </div>
-      <div class="service-card c4">
-        <div class="service-icon">💻</div>
-        <h3>سوفت وير</h3>
-        <p>سوفت وير وفك شفرات للموبايلات.</p>
-      </div>
-    </div>
-  </div>
+<!-- ===== Perks row ===== -->
+<section class="container perks" aria-label="مميزات المحل">
+  <div class="perk"><span>🔧</span><h3>مركز صيانة متخصص</h3></div>
+  <div class="perk"><span>✅</span><h3>منتجات أصلية ومعتمدة</h3></div>
+  <div class="perk"><span>💳</span><h3>فودافون كاش وفوري</h3></div>
+  <div class="perk"><span>⭐</span><h3>4.5 تقييمنا على جوجل</h3></div>
+</section>
+
+<!-- ===== Categories ===== -->
+<section class="container block" id="cats">
+  <div class="block-head"><h2>تصفّح الأقسام</h2></div>
+  <div class="cat-grid" id="catGrid"></div>
 </section>
 
 <!-- ===== Products ===== -->
-<section class="section" id="products">
-  <div class="container">
-    <h2 class="section-title">المنتجات</h2>
-    <p class="section-sub">المنتجات المتوفرة في المحل. اسألنا واتساب على السعر واللون</p>
-    <p class="empty" id="prodLoading">بنحمّل المنتجات...</p>
+<section class="container block" id="products">
+  <div class="block-head">
+    <h2>منتجاتنا</h2>
+    <span class="count" id="prodCount"></span>
+  </div>
+  <div class="prod-tools">
+    <input type="search" id="prodSearch" placeholder="🔍 دوّر على منتج، مثلاً: شاحن تايب سي" aria-label="دوّر على منتج">
+  </div>
+  <div class="filters" id="filters"></div>
+  <p class="empty" id="prodLoading">بنحمّل المنتجات...</p>
+  <div class="products-grid" id="productsGrid"></div>
+  <div class="more-wrap"><button class="btn btn-ghost" id="moreBtn" hidden>اعرض منتجات أكتر</button></div>
+</section>
 
-    <div class="prod-tools">
-      <input type="search" id="prodSearch" placeholder="دوّر على منتج، مثلاً: شاحن تايب سي" aria-label="دوّر على منتج">
-      <span id="prodCount"></span>
-    </div>
-    <div class="filters" id="filters"></div>
-
-    <div class="products-grid" id="productsGrid"></div>
-    <div class="more-wrap"><button class="btn btn-navy" id="moreBtn" hidden>اعرض منتجات أكتر</button></div>
+<!-- ===== Services ===== -->
+<section class="container block" id="services">
+  <div class="block-head"><h2>خدماتنا</h2></div>
+  <div class="services-grid">
+    <div class="service-card"><span class="s-ico">🔧</span><h3>صيانة موبايلات</h3><p>شاشات، باغات، بطاريات وآيسيهات. والفحص على الطبيعة في المحل.</p></div>
+    <div class="service-card"><span class="s-ico">💻</span><h3>سوفت وير</h3><p>سوفت وير وفك شفرات للموبايلات.</p></div>
+    <div class="service-card"><span class="s-ico">📱</span><h3>موبايلات</h3><p>بيع وشراء واستبدال، جديد ومستعمل. اسألنا على المتاح النهارده.</p></div>
+    <div class="service-card"><span class="s-ico">💸</span><h3>تحويلات ودفع فواتير</h3><p>فودافون كاش، إنستاباي، المحافظ، شحن رصيد ودفع فواتير بفوري.</p></div>
   </div>
 </section>
 
 <!-- ===== About ===== -->
-<section class="section section-dark" id="about">
-  <div class="container about-grid">
+<section class="container block" id="about">
+  <div class="about-card">
     <div>
-      <h2 class="section-title light">مين إحنا</h2>
-      <p class="about-text" id="aboutText">خفاجة ستور محل متخصص في عالم الموبايل والتكنولوجيا في العاشر من رمضان. بنقدم كل خدمات الموبايل بجودة عالية وأسعار مناسبة لكل الفئات. أهم حاجة عندنا إنك تحس إن جهازك في إيد أمينة، وتخرج من عندنا مبسوط وحاسس إنك لقيت المناسب ليك.</p>
-      <div class="stats">
-        <div class="stat"><strong>4.5 ⭐</strong><span>تقييمنا على جوجل</span></div>
-        <div class="stat"><strong>24</strong><span>تقييم على جوجل</span></div>
-        <div class="stat"><strong>7 أيام</strong><span>فاتحين طول الأسبوع</span></div>
-      </div>
+      <h2>مين إحنا</h2>
+      <p class="about-text" id="aboutText">خفاجة ستور محل متخصص في عالم الموبايل والتكنولوجيا في العاشر من رمضان. بنقدم كل خدمات الموبايل بجودة عالية وأسعار مناسبة لكل الفئات.</p>
     </div>
-    <div class="about-card">
-      <img src="images/logo.jpg" alt="لوجو خفاجة ستور" class="about-logo">
+    <div class="stats">
+      <div class="stat"><strong>4.5 ⭐</strong><span>تقييمنا على جوجل</span></div>
+      <div class="stat"><strong>24</strong><span>تقييم على جوجل</span></div>
+      <div class="stat"><strong>7 أيام</strong><span>فاتحين طول الأسبوع</span></div>
     </div>
   </div>
 </section>
 
-<!-- ===== Reviews (real Google reviews) ===== -->
-<section class="section section-light" id="reviews">
-  <div class="container">
-    <h2 class="section-title">آراء عملائنا على جوجل</h2>
-    <div class="rating-box">
-      <strong>4.5</strong>
-      <span class="stars">★★★★★</span>
-      <span>من 24 تقييم على جوجل</span>
-    </div>
-    <div class="reviews-grid">
-      <div class="review"><div class="r-stars">★★★★★</div><p>"ناس محترمه جدا، واكتر مكان تآمن ع حجتك فيه. بدخل اسيب تليفوني وانا مطمن.. صلحت تليفوني من 5 شهور وما شاء الله زي الفل لغايه دلوقتي.. ارشح اي حد عاوز صيانه يروح لهم بدون تردد"</p><strong>— Yosaf A.</strong></div>
-      <div class="review"><div class="r-stars">★★★★★</div><p>"بعد تجارب كتير الحمدلله مبقتش برتاح غير عند خفاجه. خدت شاحن بقاله سنتين ولسه شغال، وعملت صيانات كتير لكذا موبايل والحمدلله كله زي الفل"</p><strong>— Mohamed H.</strong></div>
-      <div class="review"><div class="r-stars">★★★★★</div><p>"محل كويس جدا وناس زوق اوى احسن تعامل"</p><strong>— Mahmoud H.</strong></div>
-    </div>
-    <div class="reviews-cta">
-      <a href="https://maps.google.com/maps?cid=7000806259983754231" target="_blank" rel="noopener" class="btn btn-navy">شوف كل التقييمات على جوجل</a>
-      <a href="https://search.google.com/local/writereview?placeid=ChIJhSq4X9sH-BQR96OpmzPcJ2E" target="_blank" rel="noopener" class="btn btn-gold">اكتب تقييمك</a>
-    </div>
+<!-- ===== Reviews ===== -->
+<section class="container block" id="reviews">
+  <div class="block-head"><h2>آراء عملائنا على جوجل</h2><span class="count">⭐ 4.5 من 24 تقييم</span></div>
+  <div class="reviews-grid">
+    <div class="review"><div class="r-stars">★★★★★</div><p>"ناس محترمه جدا، واكتر مكان تآمن ع حجتك فيه. بدخل اسيب تليفوني وانا مطمن.. صلحت تليفوني من 5 شهور وما شاء الله زي الفل لغايه دلوقتي.. ارشح اي حد عاوز صيانه يروح لهم بدون تردد"</p><strong>Yosaf A.</strong></div>
+    <div class="review"><div class="r-stars">★★★★★</div><p>"بعد تجارب كتير الحمدلله مبقتش برتاح غير عند خفاجه. خدت شاحن بقاله سنتين ولسه شغال، وعملت صيانات كتير لكذا موبايل والحمدلله كله زي الفل"</p><strong>Mohamed H.</strong></div>
+    <div class="review"><div class="r-stars">★★★★★</div><p>"محل كويس جدا وناس زوق اوى احسن تعامل"</p><strong>Mahmoud H.</strong></div>
+  </div>
+  <div class="reviews-cta">
+    <a href="https://maps.google.com/maps?cid=7000806259983754231" target="_blank" rel="noopener" class="btn btn-ghost">كل التقييمات على جوجل</a>
+    <a href="https://search.google.com/local/writereview?placeid=ChIJhSq4X9sH-BQR96OpmzPcJ2E" target="_blank" rel="noopener" class="btn btn-gold">اكتب تقييمك</a>
   </div>
 </section>
 
 <!-- ===== Contact ===== -->
-<section class="section" id="contact">
-  <div class="container contact-grid">
-    <div class="contact-info">
-      <h2 class="section-title">تواصل معنا</h2>
-
-      <div class="info-item">
-        <span class="info-ico">📞</span>
-        <div>
-          <strong>التليفون / واتساب</strong>
-          <span id="phones"><a href="tel:+201007100312" dir="ltr">01007100312</a></span>
-        </div>
-      </div>
-
-      <div class="info-item">
-        <span class="info-ico">📍</span>
-        <div>
-          <strong>العنوان</strong>
-          <span id="addressText">العاشر من رمضان / مجاوره 71 امام اسكان ال70</span>
-        </div>
-      </div>
-
-      <div class="info-item">
-        <span class="info-ico">🕒</span>
-        <div class="hours-list">
-          <strong>مواعيد الشغل</strong>
-          <span id="hoursText">كل يوم من 10 الصبح لـ 12 بالليل، والجمعة من 1 الضهر لـ 12 بالليل. بنقفل وقت الصلاة.</span>
-          <span id="deliveryText"></span>
-        </div>
-      </div>
-
+<section class="container block" id="contact">
+  <div class="block-head"><h2>تواصل معنا</h2></div>
+  <div class="contact-grid">
+    <div class="contact-card">
+      <div class="info-item"><span class="info-ico">📞</span><div><strong>التليفون / واتساب</strong><span id="phones"><a href="tel:+201007100312" dir="ltr">01007100312</a></span></div></div>
+      <div class="info-item"><span class="info-ico">📍</span><div><strong>العنوان</strong><span id="addressText">العاشر من رمضان / مجاوره 71 امام اسكان ال70</span></div></div>
+      <div class="info-item"><span class="info-ico">🕒</span><div><strong>مواعيد الشغل</strong><span id="hoursText">كل يوم من 10 الصبح لـ 12 بالليل، والجمعة من 1 الضهر لـ 12 بالليل. بنقفل وقت الصلاة.</span></div></div>
+      <div class="info-item"><span class="info-ico">🚚</span><div><strong>التوصيل</strong><span id="deliveryText">بنوصّل لأي مكان، وسعر التوصيل حسب المكان.</span></div></div>
       <div class="socials">
-        <a id="lnkFb" href="https://www.facebook.com/495116853695547" target="_blank" rel="noopener" class="social fb">Facebook</a>
-        <a id="lnkIg" href="https://www.instagram.com/khfaga.store" target="_blank" rel="noopener" class="social ig">Instagram</a>
-        <a href="https://maps.google.com/maps?cid=7000806259983754231" target="_blank" rel="noopener" class="social tt">خرائط جوجل</a>
+        <a id="lnkFb" href="https://www.facebook.com/495116853695547" target="_blank" rel="noopener" class="social">Facebook</a>
+        <a id="lnkIg" href="https://www.instagram.com/khfaga.store" target="_blank" rel="noopener" class="social">Instagram</a>
+        <a href="https://maps.google.com/maps?cid=7000806259983754231" target="_blank" rel="noopener" class="social">خرائط جوجل</a>
       </div>
     </div>
-
-    <div class="contact-form-wrap">
-      <form id="contactForm" class="contact-form">
-        <h3>ابعتلنا رسالة</h3>
-        <input type="text" id="cName" required placeholder="اسمك">
-        <textarea id="cMsg" rows="4" required placeholder="عايز تسأل على إيه؟"></textarea>
-        <button type="submit" class="btn btn-gold btn-block">ابعت على واتساب</button>
-      </form>
-    </div>
+    <form id="contactForm" class="contact-card contact-form">
+      <h3>ابعتلنا رسالة</h3>
+      <input type="text" id="cName" required placeholder="اسمك">
+      <textarea id="cMsg" rows="4" required placeholder="عايز تسأل على إيه؟"></textarea>
+      <button type="submit" class="btn btn-gold btn-block">ابعت على واتساب</button>
+    </form>
   </div>
-
-  <div class="container">
-    <div class="map-box">
-      <iframe title="مكان المحل على الخريطة" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-        src="https://www.google.com/maps?q=30.3196905,31.7216534&z=17&output=embed"></iframe>
-    </div>
+  <div class="map-box">
+    <iframe title="مكان المحل على الخريطة" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+      src="https://www.google.com/maps?q=30.3196905,31.7216534&z=17&output=embed"></iframe>
   </div>
 </section>
-
-<!-- ===== Floating WhatsApp ===== -->
-<a href="https://wa.me/201007100312" class="wa-float" target="_blank" rel="noopener" aria-label="واتساب">
-  <span>💬</span>
-</a>
+</main>
 
 <!-- ===== Footer ===== -->
 <footer class="footer">
-  <div class="container footer-inner">
-    <div>
-      <strong>خفاجة ستور | Khfaga Store</strong>
-      <small>موبايلات وإكسسوارات وصيانة · العاشر من رمضان</small>
+  <div class="container footer-grid">
+    <div class="f-brand">
+      <img src="images/logo.jpg" alt="لوجو خفاجة ستور" class="f-logo">
+      <p>خفاجة ستور: موبايلات وإكسسوارات وصيانة في العاشر من رمضان.</p>
+      <p class="f-hours">🕒 كل يوم 10 الصبح لـ 12 بالليل، والجمعة من 1 الضهر</p>
     </div>
-    <div class="footer-end">
-      <small>© <span id="year"></span> خفاجة ستور</small>
-      <a class="login-link" href="admin.html">تسجيل الدخول</a>
+    <div>
+      <h4>تسوّق</h4>
+      <ul id="footCats"></ul>
+    </div>
+    <div>
+      <h4>المحل</h4>
+      <ul>
+        <li><a href="#services">خدماتنا</a></li>
+        <li><a href="#reviews">آراء العملاء</a></li>
+        <li><a href="#contact">العنوان والمواعيد</a></li>
+        <li><a href="admin.html">تسجيل الدخول</a></li>
+      </ul>
     </div>
   </div>
+  <div class="container footer-bottom">
+    <small>© <span id="year"></span> خفاجة ستور</small>
+    <div class="pay-tags"><span>كاش</span><span>فودافون كاش</span><span>إنستاباي</span><span>فوري</span></div>
+  </div>
 </footer>
+
+<!-- ===== Bottom bar (phones) ===== -->
+<nav class="bottom-nav" aria-label="تنقل سريع">
+  <a href="#home"><span>🏠</span>الرئيسية</a>
+  <a href="#cats"><span>🗂️</span>الأقسام</a>
+  <button type="button" id="bnChat"><span>🤖</span>اسأل المساعد</button>
+  <a href="https://wa.me/201007100312" target="_blank" rel="noopener"><span>💬</span>واتساب</a>
+</nav>
+
+<a href="https://wa.me/201007100312" class="wa-float" target="_blank" rel="noopener" aria-label="واتساب"><span>💬</span></a>
 
 <div class="toast" id="toast"></div>
 
 <script src="js/vendor/supabase.js"></script>
-<script src="js/config.js?v=6"></script>
-<script src="js/app.js?v=6"></script>
-<script src="js/chat.js?v=6"></script>
+<script src="js/config.js?v=10"></script>
+<script src="js/app.js?v=10"></script>
+<script src="js/chat.js?v=10"></script>
 </body>
 </html>
