@@ -76,7 +76,7 @@ function renderCart() {
   }).join('');
   sum.innerHTML = `<div class="cs-row"><span>عدد القطع</span><b>${cartCount()}</b></div>
     <div class="cs-row cs-total"><span>الإجمالي</span><b>${total ? money(total) : '—'}</b></div>
-    ${unpriced ? `<p class="cs-hint">${unpriced === 1 ? 'منتج واحد' : unpriced + ' منتجات'} من غير سعر، وهنقولك سعره على واتساب.</p>` : ''}
+    ${unpriced ? `<p class="cs-hint">${unpriced === 1 ? 'منتج واحد من غير سعر، وهنقولك سعره' : unpriced + ' منتجات من غير سعر، وهنقولك أسعارهم'} على واتساب.</p>` : ''}
     <p class="cs-hint">الإجمالي من غير التوصيل.</p>`;
 }
 function openCart() {
@@ -103,7 +103,7 @@ function sendOrder(e) {
     if (priced) total += Number(p.price) * qty;
     return `${i + 1}. ${p.name} × ${qty}${priced ? ` = ${money(Number(p.price) * qty)}` : ' (اسأل على السعر)'}`;
   });
-  const msg = [`🛒 طلب جديد من موقع ${shopName()}`, '', ...items, '',
+  const msg = [`طلب جديد من موقع ${shopName()}`, '', ...items, '',
     `الإجمالي: ${total ? money(total) : 'هيتحدد'} (من غير التوصيل)`, '',
     `الاسم: ${name}`, `الموبايل: ${phone}`, `العنوان: ${addr}`, ...(note ? [`ملاحظات: ${note}`] : [])].join('\n');
   track('whatsapp', { detail: 'طلب من السلة' });
