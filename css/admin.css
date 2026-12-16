@@ -80,3 +80,6 @@ label.check input{width:22px;height:22px}
 .toplist li span{overflow-wrap:anywhere}
 .toplist li b{color:var(--navy)}
 .toplist li.none{color:var(--muted);justify-content:center}
+@media(min-width:700px){.kpis{grid-template-columns:repeat(5,1fr)}}
+.kpis .kpi:last-child:nth-child(odd){grid-column:1/-1}
+@media(min-width:700px){.kpis .kpi:last-child:nth-child(odd){grid-column:auto}}

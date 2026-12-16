@@ -65,6 +65,7 @@
       <div class="kpi"><strong id="kVisits">-</strong><span>زيارة</span></div>
       <div class="kpi"><strong id="kWa">-</strong><span>طلب / سؤال واتساب</span></div>
       <div class="kpi"><strong id="kSearch">-</strong><span>بحث في المنتجات</span></div>
+      <div class="kpi"><strong id="kChat">-</strong><span>رسالة للشات</span></div>
     </div>
     <div class="card">
       <h2>الزوار آخر 14 يوم</h2>
@@ -112,6 +113,13 @@
       <h2>بيانات المحل</h2>
       <div id="sFields"></div>
       <button class="btn primary full" type="submit">حفظ بيانات المحل</button>
+    </form>
+    <form id="kForm" class="card" autocomplete="off">
+      <h2>مفتاح شات الـ AI</h2>
+      <p class="muted" id="kStatus">بنشوف حالة الشات…</p>
+      <label>المفتاح من جوجل<input type="password" id="kInput" autocomplete="off" spellcheck="false" dir="ltr" placeholder="الصق المفتاح هنا"></label>
+      <button class="btn primary full" type="submit">حفظ المفتاح</button>
+      <p class="muted">المفتاح بيتحفظ مخفي، ومحدش يقدر يشوفه بعد كده ولا حتى من لوحة التحكم.</p>
     </form>
   </section>
 </main>

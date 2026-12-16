@@ -46,6 +46,7 @@ async function checkSession() {
   if (error || !data) return show('pendingView');
   show('panelView');
   loadStats();
+  loadKeyStatus();
   await loadAll();
 }
 function setMode(signup) {
@@ -287,6 +288,7 @@ function renderStats() {
   $('#kVisits').textContent = num(p.visits);
   $('#kWa').textContent = num(p.whatsapp);
   $('#kSearch').textContent = num(p.searches);
+  $('#kChat').textContent = num(p.chats);
   const days = STATS.daily || [];
   const max = Math.max(1, ...days.map(d => d.visitors));
   $('#stDaily').innerHTML = days.map(d => {
@@ -297,6 +299,25 @@ function renderStats() {
   const li = (arr, key) => arr.length ? arr.map(x => `<li><span>${escS(x[key])}</span><b>${num(x.n)}</b></li>`).join('') : '<li class="none">لسه مفيش</li>';
   $('#stProducts').innerHTML = li(STATS.top_products || [], 'name');
   $('#stSearches').innerHTML = li(STATS.top_searches || [], 'q');
+}
+
+/* ---------- AI chat key ---------- */
+async function loadKeyStatus() {
+  const { data, error } = await db.rpc('chat_key_status');
+  if (error) { $('#kStatus').textContent = 'مقدرناش نعرف حالة الشات.'; return; }
+  $('#kStatus').textContent = data && data.set
+    ? '✅ الشات شغال. لو عايز تغيّر المفتاح الصق الجديد واحفظ.'
+    : '⚠️ الشات لسه مش شغال. الصق المفتاح من جوجل واحفظ.';
+}
+async function onSaveKey(e) {
+  e.preventDefault();
+  const k = $('#kInput').value.trim();
+  if (!k) return toast('الصق المفتاح الأول');
+  const { error } = await db.rpc('set_chat_key', { k });
+  $('#kInput').value = '';
+  if (error) return toast(/bad key/.test(error.message || '') ? 'المفتاح ده شكله مش صح. انسخه تاني من جوجل.' : arErr(error));
+  toast('المفتاح اتحفظ ✔');
+  loadKeyStatus();
 }
 
 /* ---------- start ---------- */
@@ -326,6 +347,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#cList').addEventListener('click', onCatClick);
   $('#cAdd').addEventListener('submit', onCatAdd);
   $('#sForm').addEventListener('submit', onSaveSettings);
+  $('#kForm').addEventListener('submit', onSaveKey);
   $('#stRefresh').addEventListener('click', loadStats);
   $('#stPeriods').addEventListener('click', (e) => {
     const b = e.target.closest('.per'); if (!b) return;
