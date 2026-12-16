@@ -47,6 +47,7 @@ async function checkSession() {
   show('panelView');
   loadStats();
   loadKeyStatus();
+  loadRules();
   await loadAll();
   if (location.hash === '#key') openKeyCard();
 }
@@ -326,6 +327,26 @@ async function onSaveKey(e) {
   loadKeyStatus();
 }
 
+/* ---------- AI chat owner rules ---------- */
+async function loadRules() {
+  const { data, error } = await db.rpc('get_chat_rules');
+  if (error) { $('#rStatus').textContent = 'مقدرناش نجيب التعليمات.'; return; }
+  $('#rInput').value = (data && data.text) || '';
+  rCount();
+  $('#rStatus').textContent = data && data.updated_at
+    ? 'آخر تعديل: ' + new Date(data.updated_at).toLocaleString('ar-EG')
+    : 'لسه مفيش تعليمات.';
+}
+function rCount() { $('#rCount').textContent = ($('#rInput').value || '').length.toLocaleString('ar-EG'); }
+async function onSaveRules(e) {
+  e.preventDefault();
+  const t = $('#rInput').value;
+  const { error } = await db.rpc('set_chat_rules', { t });
+  if (error) return toast(/too long/.test(error.message || '') ? 'التعليمات طويلة أوي، قصّرها شوية.' : arErr(error));
+  toast('التعليمات اتحفظت ✔');
+  loadRules();
+}
+
 /* ---------- start ---------- */
 document.addEventListener('DOMContentLoaded', () => {
   setMode(false);
@@ -354,6 +375,8 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#cAdd').addEventListener('submit', onCatAdd);
   $('#sForm').addEventListener('submit', onSaveSettings);
   $('#kForm').addEventListener('submit', onSaveKey);
+  $('#rForm').addEventListener('submit', onSaveRules);
+  $('#rInput').addEventListener('input', rCount);
   $('#stRefresh').addEventListener('click', loadStats);
   $('#stPeriods').addEventListener('click', (e) => {
     const b = e.target.closest('.per'); if (!b) return;

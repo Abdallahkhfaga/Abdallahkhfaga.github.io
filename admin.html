@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/admin.css?v=6">
+  <link rel="stylesheet" href="css/admin.css?v=7">
 </head>
 <body>
 
@@ -114,6 +114,15 @@
       <div id="sFields"></div>
       <button class="btn primary full" type="submit">حفظ بيانات المحل</button>
     </form>
+    <form id="rForm" class="card" autocomplete="off">
+      <h2>تعليمات الشات 🤖</h2>
+      <p class="muted">اكتب هنا أي حاجة عايز الشات يعرفها ويرد بيها على الزباين: أسعار، عروض، ضمان، أسئلة بتتكرر وردها. اكتب كل معلومة في سطر.</p>
+      <p class="muted" id="rStatus"></p>
+      <textarea id="rInput" rows="10" maxlength="8000" placeholder="مثال:&#10;لو حد سأل على تغيير شاشة آيفون 11 قوله السعر من 1500 جنيه.&#10;الضمان على الشواحن 3 شهور."></textarea>
+      <p class="muted"><span id="rCount">0</span> / 8000 حرف</p>
+      <button class="btn primary full" type="submit">حفظ التعليمات</button>
+      <p class="muted">التعليمات دي مش بتظهر لحد على الموقع، الشات بس هو اللي بيقراها. التعديل بيشتغل في خلال دقيقة.</p>
+    </form>
     <form id="kForm" class="card" autocomplete="off">
       <h2>مفتاح شات الـ AI</h2>
       <p class="muted" id="kStatus">بنشوف حالة الشات…</p>
@@ -167,6 +176,6 @@
 
 <script src="js/vendor/supabase.js"></script>
 <script src="js/config.js?v=6"></script>
-<script src="js/admin.js?v=6"></script>
+<script src="js/admin.js?v=7"></script>
 </body>
 </html>

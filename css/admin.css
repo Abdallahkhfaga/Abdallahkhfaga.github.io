@@ -83,3 +83,5 @@ label.check input{width:22px;height:22px}
 @media(min-width:700px){.kpis{grid-template-columns:repeat(5,1fr)}}
 .kpis .kpi:last-child:nth-child(odd){grid-column:1/-1}
 @media(min-width:700px){.kpis .kpi:last-child:nth-child(odd){grid-column:auto}}
+
+#rInput{width:100%;min-height:220px;font:inherit;line-height:1.7;padding:12px;border:1px solid #ddd;border-radius:12px;box-sizing:border-box;resize:vertical}
