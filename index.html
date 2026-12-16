@@ -47,9 +47,9 @@
 <section class="hero" id="home">
   <div class="container hero-grid">
     <div class="hero-text">
-      <span class="badge">⭐ 4.5 على جوجل من 24 تقييم</span>
-      <h1>كل حاجة للموبايل في مكان واحد</h1>
-      <p class="hero-sub">إكسسوارات موبايل وكمبيوتر ودش، موبايلات مستعمل، صيانة وسوفت وير لكل الأجهزة، في العاشر من رمضان.</p>
+      <span class="badge" id="heroBadge">⭐ 4.5 على جوجل من 24 تقييم</span>
+      <h1 id="heroTitle">كل حاجة للموبايل في مكان واحد</h1>
+      <p class="hero-sub" id="heroSub">إكسسوارات موبايل وكمبيوتر ودش، موبايلات مستعمل، صيانة وسوفت وير لكل الأجهزة، في العاشر من رمضان.</p>
       <div class="hero-cta">
         <a href="#products" class="btn btn-gold">شوف المنتجات</a>
         <a href="https://wa.me/201007100312" target="_blank" rel="noopener" class="btn btn-outline">كلمنا واتساب</a>
@@ -101,6 +101,7 @@
   <div class="container">
     <h2 class="section-title">المنتجات</h2>
     <p class="section-sub">المنتجات المتوفرة في المحل. اسألنا واتساب على السعر واللون</p>
+    <p class="empty" id="prodLoading">بنحمّل المنتجات...</p>
 
     <div class="prod-tools">
       <input type="search" id="prodSearch" placeholder="دوّر على منتج، مثلاً: شاحن تايب سي" aria-label="دوّر على منتج">
@@ -118,7 +119,7 @@
   <div class="container about-grid">
     <div>
       <h2 class="section-title light">مين إحنا</h2>
-      <p class="about-text">خفاجة ستور محل متخصص في عالم الموبايل والتكنولوجيا في العاشر من رمضان. بنقدم كل خدمات الموبايل بجودة عالية وأسعار مناسبة لكل الفئات. أهم حاجة عندنا إنك تحس إن جهازك في إيد أمينة، وتخرج من عندنا مبسوط وحاسس إنك لقيت المناسب ليك.</p>
+      <p class="about-text" id="aboutText">خفاجة ستور محل متخصص في عالم الموبايل والتكنولوجيا في العاشر من رمضان. بنقدم كل خدمات الموبايل بجودة عالية وأسعار مناسبة لكل الفئات. أهم حاجة عندنا إنك تحس إن جهازك في إيد أمينة، وتخرج من عندنا مبسوط وحاسس إنك لقيت المناسب ليك.</p>
       <div class="stats">
         <div class="stat"><strong>4.5 ⭐</strong><span>تقييمنا على جوجل</span></div>
         <div class="stat"><strong>24</strong><span>تقييم على جوجل</span></div>
@@ -162,7 +163,7 @@
         <span class="info-ico">📞</span>
         <div>
           <strong>التليفون / واتساب</strong>
-          <a href="tel:+201007100312" dir="ltr">01007100312</a>
+          <span id="phones"><a href="tel:+201007100312" dir="ltr">01007100312</a></span>
         </div>
       </div>
 
@@ -170,7 +171,7 @@
         <span class="info-ico">📍</span>
         <div>
           <strong>العنوان</strong>
-          <span>مجاورة 71، أمام إسكان مجاورة 70، العاشر من رمضان، الشرقية</span>
+          <span id="addressText">العاشر من رمضان / مجاوره 71 امام اسكان ال70</span>
         </div>
       </div>
 
@@ -178,14 +179,14 @@
         <span class="info-ico">🕒</span>
         <div class="hours-list">
           <strong>مواعيد الشغل</strong>
-          <span>السبت للخميس: من 10 الصبح لـ 12 بالليل</span>
-          <span>الجمعة: من 1 الضهر لـ 12 بالليل</span>
+          <span id="hoursText">كل يوم من 10 الصبح لـ 12 بالليل، والجمعة من 1 الضهر لـ 12 بالليل. بنقفل وقت الصلاة.</span>
+          <span id="deliveryText"></span>
         </div>
       </div>
 
       <div class="socials">
-        <a href="https://www.facebook.com/495116853695547" target="_blank" rel="noopener" class="social fb">Facebook</a>
-        <a href="https://www.instagram.com/khfaga.store" target="_blank" rel="noopener" class="social ig">Instagram</a>
+        <a id="lnkFb" href="https://www.facebook.com/495116853695547" target="_blank" rel="noopener" class="social fb">Facebook</a>
+        <a id="lnkIg" href="https://www.instagram.com/khfaga.store" target="_blank" rel="noopener" class="social ig">Instagram</a>
         <a href="https://maps.google.com/maps?cid=7000806259983754231" target="_blank" rel="noopener" class="social tt">خرائط جوجل</a>
       </div>
     </div>
@@ -226,7 +227,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="js/products.js"></script>
+<script src="js/vendor/supabase.js"></script>
+<script src="js/config.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

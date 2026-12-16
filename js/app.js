@@ -1,64 +1,86 @@
-/* ===== Khfaga Store | خفاجة ستور ===== */
-
-const WA_NUMBER = '201007100312';   // 01007100312
-
-/* أقسام الفلتر. عشان تضيف قسم جديد ضيفه هنا وفي products.js */
-const CATS = [
-  ['all', 'الكل'],
-  ['acc_protect', 'جرابات واسكرينات'],
-  ['chargers', 'شواحن'],
-  ['cables', 'كابلات ووصلات'],
-  ['audio', 'سماعات وسبيكرات'],
-  ['watch', 'ساعات وأستراب'],
-  ['car', 'إكسسوارات العربية'],
-  ['storage', 'ميموري وفلاشات'],
-  ['stands', 'ستاندات وتصوير'],
-  ['pc', 'كمبيوتر'],
-  ['dish', 'دش وريسيفر'],
-  ['other', 'بطاريات موبايل'],
-];
-
+/* ===== خفاجة ستور: الصفحة الرئيسية (بتقرا كل حاجة من قاعدة البيانات) ===== */
+{
+const db = window.khDb;
 const PAGE = 24;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = (u) => /^https:\/\//.test(u || '') ? u : '';
+const norm = (s) => String(s).toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+
+let S = {}, CATS = [], PRODUCTS = [];
 let currentCat = 'all', query = '', shown = PAGE;
 
-function waLink(text) {
-  return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+const waNumber = () => (S.whatsapp || '201007100312').replace(/\D/g, '');
+const waLink = (text) => `https://wa.me/${waNumber()}?text=${encodeURIComponent(text)}`;
+const shopName = () => S.shop_name || 'خفاجة ستور';
+
+function applySettings() {
+  const set = (id, v) => { const el = document.getElementById(id); if (el && v) el.textContent = v; };
+  set('heroTitle', S.tagline);
+  set('heroSub', S.hero_sub);
+  set('aboutText', S.about);
+  set('addressText', S.address);
+  set('hoursText', S.hours);
+  set('deliveryText', S.delivery);
+  if (S.rating) set('heroBadge', `⭐ ${S.rating} على جوجل من ${S.rating_count || ''} تقييم`);
+  const phones = [S.phone1, S.phone2, S.phone3].filter(Boolean);
+  if (phones.length) $('#phones').innerHTML = phones.map(p =>
+    `<a href="tel:+2${esc(p.replace(/\D/g, ''))}" dir="ltr">${esc(p)}</a>`).join('<br>');
+  [['lnkIg', S.instagram], ['lnkFb', S.facebook]].forEach(([id, u]) => {
+    const el = document.getElementById(id); if (!el) return;
+    if (safeUrl(u)) el.href = u; else if (u === '') el.hidden = true;
+  });
+  $$('a[href^="https://wa.me/"]').forEach(a => { if (!a.href.includes('?')) a.href = `https://wa.me/${waNumber()}`; });
 }
 
-function norm(s) {
-  return s.toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+function renderFilters() {
+  const all = [['all', 'الكل'], ...CATS.map(c => [c.id, c.name])];
+  $('#filters').innerHTML = all.map(([k, label]) =>
+    `<button class="filter-btn${k === currentCat ? ' active' : ''}" data-cat="${esc(k)}">${esc(label)}</button>`).join('');
 }
 
 function filtered() {
   const q = norm(query.trim());
-  return (window.PRODUCT_DATA || []).filter(p =>
-    (currentCat === 'all' || p.c === currentCat) && (!q || norm(p.n).includes(q)));
-}
-
-function renderFilters() {
-  $('#filters').innerHTML = CATS.map(([k, label]) =>
-    `<button class="filter-btn${k === currentCat ? ' active' : ''}" data-cat="${k}">${label}</button>`).join('');
+  return PRODUCTS.filter(p => (currentCat === 'all' || p.category_id === currentCat) && (!q || norm(p.name).includes(q)));
 }
 
 function renderProducts() {
   const list = filtered();
-  const page = list.slice(0, shown);
-  $('#productsGrid').innerHTML = page.map(p => `
+  const showPrices = S.show_prices === 'yes';
+  $('#productsGrid').innerHTML = list.slice(0, shown).map(p => `
     <article class="product">
-      <div class="p-img${p.img ? ' p-photo' : ' p-wait'}">${p.img
-        ? `<img src="${esc(p.img)}" alt="${esc(p.n)}" loading="lazy">`
+      <div class="p-img${p.image_path ? ' p-photo' : ' p-wait'}">${p.image_path
+        ? `<img src="${esc(window.khImg(p.image_path))}" alt="${esc(p.name)}" loading="lazy">`
         : `<img src="images/logo.jpg" alt="" loading="lazy"><span class="p-img-note">الصورة قريب</span>`}</div>
       <div class="p-body">
-        <h3 class="p-name">${esc(p.n)}</h3>
+        <h3 class="p-name">${esc(p.name)}</h3>
+        ${p.description ? `<p class="p-desc">${esc(p.description)}</p>` : ''}
+        ${showPrices && p.price != null ? `<span class="p-price">${Number(p.price).toLocaleString('ar-EG')} ج.م</span>` : ''}
         <a class="ask-btn" target="_blank" rel="noopener"
-           href="${waLink('أهلاً خفاجة ستور، عايز أسأل على: ' + p.n)}">💬 اسأل على السعر</a>
+           href="${esc(waLink(`أهلاً ${shopName()}، عايز أسأل على: ${p.name}`))}">💬 ${showPrices && p.price != null ? 'اطلب على واتساب' : 'اسأل على السعر'}</a>
       </div>
     </article>`).join('') || `<p class="empty">مفيش منتج بالاسم ده، اسألنا واتساب وهنرد عليك.</p>`;
   $('#prodCount').textContent = `${list.length} منتج`;
   $('#moreBtn').hidden = list.length <= shown;
+}
+
+async function load() {
+  try {
+    const [s, c, p] = await Promise.all([
+      db.from('settings').select('key,value'),
+      db.from('categories').select('id,name,sort').order('sort'),
+      db.from('products').select('id,name,category_id,description,price,image_path,sort').eq('visible', true).order('sort').order('id'),
+    ]);
+    if (s.error || c.error || p.error) throw (s.error || c.error || p.error);
+    S = Object.fromEntries(s.data.map(r => [r.key, r.value]));
+    CATS = c.data; PRODUCTS = p.data;
+    applySettings();
+    $('#prodLoading').hidden = true;
+  } catch (e) {
+    $('#prodLoading').textContent = 'مقدرناش نحمّل المنتجات دلوقتي. كلمنا واتساب وهنرد عليك.';
+  }
+  renderFilters(); renderProducts();
 }
 
 function sendContact(e) {
@@ -66,37 +88,30 @@ function sendContact(e) {
   const name = $('#cName').value.trim();
   const msg = $('#cMsg').value.trim();
   if (!name || !msg) return toast('اكتب اسمك ورسالتك الأول');
-  const url = waLink(`أهلاً خفاجة ستور، أنا ${name}\n${msg}`);
+  const url = waLink(`أهلاً ${shopName()}، أنا ${name}\n${msg}`);
   const w = window.open(url, '_blank');
-  if (w) w.opener = null;
-  if (!w) location.href = url;
+  if (w) w.opener = null; else location.href = url;
 }
 
 let toastTimer;
 function toast(msg) {
   const el = $('#toast');
-  el.textContent = msg;
-  el.classList.add('show');
+  el.textContent = msg; el.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
   $('#year').textContent = new Date().getFullYear();
-
-  renderFilters();
   $('#filters').addEventListener('click', (e) => {
     const b = e.target.closest('.filter-btn'); if (!b) return;
-    currentCat = b.dataset.cat; shown = PAGE;
-    renderFilters(); renderProducts();
+    currentCat = b.dataset.cat; shown = PAGE; renderFilters(); renderProducts();
   });
   $('#prodSearch').addEventListener('input', (e) => { query = e.target.value; shown = PAGE; renderProducts(); });
   $('#moreBtn').addEventListener('click', () => { shown += PAGE; renderProducts(); });
-
   $('#menuBtn').addEventListener('click', () => $('#mainNav').classList.toggle('open'));
   $$('#mainNav a').forEach(a => a.addEventListener('click', () => $('#mainNav').classList.remove('open')));
-
   $('#contactForm').addEventListener('submit', sendContact);
-
-  renderProducts();
+  load();
 });
+}

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة التحكم | خفاجة ستور</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#1b2030">
+  <link rel="icon" href="images/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a href="./" class="brand"><img src="images/logo.jpg" alt=""><strong>لوحة التحكم</strong></a>
+    <button id="logoutBtn" class="btn ghost" hidden>خروج</button>
+  </div>
+</header>
+
+<!-- ===== Login ===== -->
+<section id="loginView" class="wrap card narrow" hidden>
+  <h1 id="loginTitle">تسجيل الدخول</h1>
+  <form id="loginForm" autocomplete="on">
+    <label>الإيميل<input type="email" id="email" required autocomplete="username" inputmode="email" dir="ltr"></label>
+    <label>الباسورد<input type="password" id="password" required minlength="8" autocomplete="current-password" dir="ltr"></label>
+    <p id="pwHint" class="muted" hidden>الباسورد 8 حروف أو أرقام على الأقل. اكتبه في مكان آمن، ومتبعتهوش لحد.</p>
+    <button class="btn primary full" id="loginBtn" type="submit">دخول</button>
+  </form>
+  <p class="switch"><button class="link" id="toggleMode" type="button">أول مرة؟ اعمل حسابك</button></p>
+  <p id="loginMsg" class="msg" role="status"></p>
+</section>
+
+<!-- ===== Waiting for activation ===== -->
+<section id="pendingView" class="wrap card narrow" hidden>
+  <h1>حسابك اتعمل</h1>
+  <p>الحساب ده لسه مش مفعّل كأدمن. لو ده حساب المحل، قول لـ Claude في الشات إنك عملت الحساب، وهيفعّله.</p>
+</section>
+
+<!-- ===== Panel ===== -->
+<main id="panelView" class="wrap" hidden>
+  <nav class="tabs">
+    <button class="tab active" data-tab="products">المنتجات</button>
+    <button class="tab" data-tab="cats">الأقسام</button>
+    <button class="tab" data-tab="settings">بيانات المحل</button>
+  </nav>
+
+  <!-- Products -->
+  <section id="tab-products" class="tabpane">
+    <div class="tools">
+      <input type="search" id="pSearch" placeholder="دوّر على منتج">
+      <select id="pCat"></select>
+      <button class="btn primary" id="addProduct">+ منتج جديد</button>
+    </div>
+    <p class="muted" id="pCount"></p>
+    <div id="pList" class="plist"></div>
+    <div class="center"><button class="btn ghost" id="pMore" hidden>اعرض أكتر</button></div>
+  </section>
+
+  <!-- Categories -->
+  <section id="tab-cats" class="tabpane" hidden>
+    <div class="card">
+      <h2>الأقسام</h2>
+      <p class="muted">غيّر اسم القسم أو ترتيبه واضغط حفظ. القسم اللي هتمسحه، منتجاته هتفضل موجودة من غير قسم.</p>
+      <div id="cList"></div>
+      <form id="cAdd" class="row">
+        <input id="cNewName" placeholder="اسم قسم جديد" required>
+        <button class="btn primary" type="submit">ضيف</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section id="tab-settings" class="tabpane" hidden>
+    <form id="sForm" class="card">
+      <h2>بيانات المحل</h2>
+      <div id="sFields"></div>
+      <button class="btn primary full" type="submit">حفظ بيانات المحل</button>
+    </form>
+  </section>
+</main>
+
+<!-- ===== Product editor ===== -->
+<div class="sheet" id="editor" hidden>
+  <form class="sheet-body" id="pForm">
+    <div class="sheet-head">
+      <h2 id="pFormTitle">منتج</h2>
+      <button class="btn ghost" type="button" id="closeEditor">إغلاق</button>
+    </div>
+    <div class="photo">
+      <img id="pPhoto" alt="" hidden>
+      <div id="pNoPhoto" class="nophoto">مفيش صورة</div>
+      <div class="row">
+        <label class="btn primary file">📷 صوّر أو اختار صورة<input type="file" id="pFile" accept="image/*" hidden></label>
+        <button class="btn danger-ghost" type="button" id="pRemovePhoto" hidden>شيل الصورة</button>
+      </div>
+    </div>
+    <label>اسم المنتج<input id="pName" required maxlength="200"></label>
+    <label>القسم<select id="pCategory"></select></label>
+    <label>السعر بالجنيه<input id="pPrice" type="number" min="0" step="0.5" inputmode="decimal" dir="ltr"></label>
+    <label>وصف (اختياري)<textarea id="pDesc" rows="3" maxlength="2000"></textarea></label>
+    <label class="check"><input type="checkbox" id="pVisible"> يظهر في الموقع</label>
+    <p id="pMsg" class="msg" role="status"></p>
+    <div class="row">
+      <button class="btn primary grow" type="submit" id="pSave">حفظ</button>
+      <button class="btn danger" type="button" id="pDelete" hidden>مسح المنتج</button>
+    </div>
+  </form>
+</div>
+
+<!-- ===== Confirm dialog ===== -->
+<div class="sheet" id="confirmBox" hidden>
+  <div class="sheet-body small">
+    <p id="confirmText"></p>
+    <div class="row">
+      <button class="btn danger grow" id="confirmYes">أيوه، امسح</button>
+      <button class="btn ghost grow" id="confirmNo">لا</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/vendor/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
