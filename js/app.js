@@ -167,6 +167,7 @@ function renderCatTiles() {
 }
 
 function pickCat(cat, scroll) {
+  if (document.body.classList.contains('pv-open')) { history.pushState(null, '', '#products'); closeProduct(); lastHash = '#products'; }
   currentCat = cat; shown = PAGE; renderFilters(); renderProducts();
   if (scroll) document.getElementById('products').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
