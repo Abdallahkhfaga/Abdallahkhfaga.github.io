@@ -181,18 +181,16 @@ function filtered() {
   });
 }
 
-function renderProducts() {
-  const list = filtered();
-  $('#productsGrid').innerHTML = list.slice(0, shown).map(p => {
+function cardHtml(p) {
     const hasPrice = showPrices() && p.price != null;
     const offer = hasPrice && onOffer(p);
-    return `
+  return `
     <article class="product">
-      <div class="p-img${p.image_path ? ' p-photo' : ' p-wait'}">${offer ? '<span class="p-badge">عرض</span>' : ''}${p.image_path
+      <a class="p-img${p.image_path ? ' p-photo' : ' p-wait'}" href="#p-${p.id}" aria-label="${esc(p.name)}">${offer ? '<span class="p-badge">عرض</span>' : ''}${p.image_path
         ? `<img src="${esc(window.khImg(p.image_path))}" alt="${esc(p.name)}" loading="lazy">`
-        : `<img src="images/logo.jpg" alt="" loading="lazy"><span class="p-img-note">الصورة قريب</span>`}</div>
+        : `<img src="images/logo.jpg" alt="" loading="lazy"><span class="p-img-note">الصورة قريب</span>`}</a>
       <div class="p-body">
-        <h3 class="p-name">${esc(p.name)}</h3>
+        <h3 class="p-name"><a href="#p-${p.id}">${esc(p.name)}</a></h3>
         ${p.description ? `<p class="p-desc">${esc(p.description)}</p>` : ''}
         <div class="p-foot">
           ${offer ? `<span class="p-price">${money(p.offer_price)}</span><s class="p-old">بدل ${money(p.price)}</s>`
@@ -206,9 +204,87 @@ function renderProducts() {
         </div>
       </div>
     </article>`;
-  }).join('') || `<p class="empty">مفيش منتج بالاسم ده، اسألنا واتساب وهنرد عليك.</p>`;
+}
+
+function renderProducts() {
+  const list = filtered();
+  $('#productsGrid').innerHTML = list.slice(0, shown).map(cardHtml).join('') || `<p class="empty">مفيش منتج بالاسم ده، اسألنا واتساب وهنرد عليك.</p>`;
   $('#prodCount').textContent = countLabel(list.length);
   $('#moreBtn').hidden = list.length <= shown;
+}
+
+/* ---------- product page (#p-ID) ---------- */
+let pvScroll = 0, pvFrom = '', lastHash = location.hash;
+function productIdFromHash() { const m = location.hash.match(/^#p-(\d+)$/); return m ? m[1] : null; }
+function priceBlock(p) {
+  const hasPrice = showPrices() && p.price != null, offer = hasPrice && onOffer(p);
+  if (offer) return `<div class="pv-price"><b>${money(p.offer_price)}</b><s>بدل ${money(p.price)}</s></div>${p.offer_until ? `<p class="p-until">العرض لحد ${shortDate(p.offer_until)}</p>` : ''}`;
+  return hasPrice ? `<div class="pv-price"><b>${money(p.price)}</b></div>` : '<div class="pv-price"><span class="p-ask">اسأل على السعر واتساب</span></div>';
+}
+function showProduct(id) {
+  const p = productById(id);
+  const view = $('#productView');
+  if (!p) { if (PRODUCTS.length) { view.innerHTML = `<div class="container pv-missing"><p>المنتج ده مش موجود دلوقتي.</p><a class="btn btn-gold" href="#products">شوف كل المنتجات</a></div>`; } }
+  else {
+    const pics = [p.image_path, ...(p.images || [])].filter(Boolean).map(window.khImg);
+    const cat = CATS.find(c => c.id === p.category_id);
+    const specs = (p.specs || '').split('\n').map(x => x.trim()).filter(Boolean);
+    const hasPrice = showPrices() && p.price != null;
+    const related = PRODUCTS.filter(x => x.category_id === p.category_id && x.id !== p.id)
+      .sort((a, b) => (!!b.image_path) - (!!a.image_path)).slice(0, 4);
+    view.innerHTML = `
+    <div class="container">
+      <nav class="pv-crumbs"><a href="#products" data-back>‹ رجوع</a>${cat ? `<span>/</span><button type="button" data-cat="${esc(cat.id)}">${esc(cat.name)}</button>` : ''}</nav>
+      <div class="pv-grid">
+        <div class="pv-gallery">
+          <div class="pv-main${pics.length ? '' : ' p-wait'}">${onOffer(p) && hasPrice ? '<span class="p-badge">عرض</span>' : ''}
+            ${pics.length ? `<img id="pvMain" src="${esc(pics[0])}" alt="${esc(p.name)}">` : '<img src="images/logo.jpg" alt=""><span class="p-img-note">الصورة قريب</span>'}</div>
+          ${pics.length > 1 ? `<div class="pv-thumbs">${pics.map((u, i) => `<button type="button" class="${i ? '' : 'active'}" data-pic="${esc(u)}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+        </div>
+        <div class="pv-info">
+          ${cat ? `<span class="badge">${esc(cat.name)}</span>` : ''}
+          <h1 class="pv-name">${esc(p.name)}</h1>
+          ${priceBlock(p)}
+          <div class="pv-actions">
+            <button type="button" class="btn btn-gold add-btn${CART[p.id] ? ' in-cart' : ''}" data-add="${p.id}">${CART[p.id] ? `✓ في السلة (${CART[p.id]})` : '🛒 أضف للسلة'}</button>
+            <a class="btn btn-ghost" target="_blank" rel="noopener" data-pid="${p.id}"
+               href="${esc(waLink(`أهلاً ${shopName()}، عايز ${hasPrice ? 'أطلب' : 'أسأل على'}: ${p.name}`))}">💬 اسأل واتساب</a>
+          </div>
+          ${p.description ? `<p class="pv-desc">${esc(p.description)}</p>` : ''}
+          <div class="pv-box">
+            <h2>المواصفات</h2>
+            ${specs.length ? `<ul class="pv-specs">${specs.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`
+              : '<p class="muted-txt">اسألنا على واتساب على أي تفصيلة في المنتج ده.</p>'}
+          </div>
+          <ul class="pv-notes">
+            <li>🚚 ${esc(S.delivery || 'بنوصّل لأي مكان، وسعر التوصيل حسب المكان.')}</li>
+            <li>🏪 تقدر تشوفه وتستلمه من المحل: ${esc(S.address || 'العاشر من رمضان')}</li>
+          </ul>
+        </div>
+      </div>
+      ${related.length ? `<section class="pv-related"><div class="block-head"><h2>منتجات شبهه</h2></div><div class="products-grid">${related.map(cardHtml).join('')}</div></section>` : ''}
+    </div>`;
+    document.title = `${p.name} | ${shopName()}`;
+  }
+  if (!document.body.classList.contains('pv-open')) { pvScroll = window.scrollY; pvFrom = lastHash; }
+  document.body.classList.add('pv-open'); view.hidden = false;
+  window.scrollTo(0, 0);
+}
+function closeProduct() {
+  if (!document.body.classList.contains('pv-open')) return false;
+  document.body.classList.remove('pv-open'); $('#productView').hidden = true;
+  document.title = DEFAULT_TITLE;
+  return true;
+}
+const DEFAULT_TITLE = document.title;
+function route() {
+  const id = productIdFromHash();
+  if (id) { if (PRODUCTS.length) showProduct(id); }
+  else if (closeProduct()) {
+    const t = location.hash && document.getElementById(location.hash.slice(1));
+    if (location.hash === pvFrom || !t) window.scrollTo(0, pvScroll); else t.scrollIntoView();
+  }
+  lastHash = location.hash;
 }
 
 async function load() {
@@ -216,7 +292,7 @@ async function load() {
     const [s, c, p] = await Promise.all([
       db.from('settings').select('key,value'),
       db.from('categories').select('id,name,sort').order('sort'),
-      db.from('products').select('id,name,category_id,description,price,offer_price,offer_until,image_path,sort').eq('visible', true).order('sort').order('id'),
+      db.from('products').select('id,name,category_id,description,price,offer_price,offer_until,image_path,images,specs,sort').eq('visible', true).order('sort').order('id'),
     ]);
     if (s.error || c.error || p.error) throw (s.error || c.error || p.error);
     S = Object.fromEntries(s.data.map(r => [r.key, r.value]));
@@ -226,7 +302,7 @@ async function load() {
   } catch (e) {
     $('#prodLoading').textContent = 'مقدرناش نحمّل المنتجات دلوقتي. كلمنا واتساب وهنرد عليك.';
   }
-  renderFilters(); renderCatTiles(); renderProducts(); updateCartUI();
+  renderFilters(); renderCatTiles(); renderProducts(); updateCartUI(); route();
 }
 
 /* ---------- anonymous visit stats (no personal data) ---------- */
@@ -297,6 +373,15 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('scroll', () => { const nav = $('#mainNav'); if (nav.classList.contains('open') && window.scrollY > 0) nav.classList.remove('open'); }, { passive: true });
   $('#contactForm').addEventListener('submit', sendContact);
   $('#productsGrid').addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (b) addToCart(b.dataset.add); });
+  $('#productView').addEventListener('click', (e) => {
+    const add = e.target.closest('[data-add]'); if (add) return addToCart(add.dataset.add);
+    const th = e.target.closest('[data-pic]');
+    if (th) { $('#pvMain').src = th.dataset.pic; $$('.pv-thumbs button').forEach(b => b.classList.toggle('active', b === th)); return; }
+    const back = e.target.closest('[data-back]');
+    if (back && history.length > 1 && sessionStorage.getItem('kh_inapp')) { e.preventDefault(); history.back(); return; }
+    const c = e.target.closest('[data-cat]'); if (c) { location.hash = '#products'; pickCat(c.dataset.cat, true); }
+  });
+  window.addEventListener('hashchange', () => { sessionStorage.setItem('kh_inapp', '1'); route(); });
   $('#cartBtn').addEventListener('click', openCart);
   $('#cartClose').addEventListener('click', closeCart);
   $('#cartOverlay').addEventListener('click', closeCart);

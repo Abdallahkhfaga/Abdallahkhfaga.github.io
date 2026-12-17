@@ -10,6 +10,8 @@ const norm = (s) => String(s).toLowerCase().replace(/[أإآ]/g, 'ا').replace(/
 
 let signupMode = false;
 let CATS = [], PRODUCTS = [], shown = PAGE, editing = null, newPhoto = null, removePhoto = false;
+let extras = []; /* {path} صورة موجودة أو {blob,url} صورة جديدة */
+const MAX_EXTRA = 8;
 
 /* ---------- helpers ---------- */
 let toastTimer;
@@ -138,10 +140,24 @@ function openEditor(p) {
   $('#pOffer').value = p && p.offer_price != null ? p.offer_price : '';
   $('#pOfferUntil').value = p && p.offer_until ? p.offer_until : '';
   $('#pDesc').value = p ? (p.description || '') : '';
+  $('#pSpecs').value = p ? (p.specs || '') : '';
+  extras = (p && p.images ? p.images : []).map(path => ({ path })); renderExtras(); $('#pExtraFile').value = '';
   $('#pVisible').checked = p ? p.visible : true;
   $('#pDelete').hidden = !p; $('#pMsg').textContent = ''; $('#pFile').value = '';
   setPhotoPreview(p && p.image_path ? window.khImg(p.image_path) : '');
   $('#editor').hidden = false;
+}
+function renderExtras() {
+  $('#pExtraList').innerHTML = extras.map((x, i) =>
+    `<div class="xitem"><img src="${esc(x.url || window.khImg(x.path))}" alt=""><button type="button" data-xdel="${i}" aria-label="شيل الصورة">✕</button></div>`).join('');
+}
+async function onPickExtras(e) {
+  const files = [...e.target.files]; e.target.value = '';
+  for (const f of files) {
+    if (extras.length >= MAX_EXTRA) { toast(`أقصى عدد ${MAX_EXTRA} صور زيادة`); break; }
+    try { const blob = await shrink(f); extras.push({ blob, url: URL.createObjectURL(blob) }); } catch (err) { toast(err.message); }
+  }
+  renderExtras();
 }
 function setPhotoPreview(src) {
   $('#pPhoto').hidden = !src; $('#pNoPhoto').hidden = !!src; $('#pRemovePhoto').hidden = !src;
@@ -180,6 +196,7 @@ async function onSaveProduct(e) {
     name, category_id: $('#pCategory').value || null,
     price: priceRaw === '' ? null : Number(priceRaw),
     description: $('#pDesc').value.trim() || null,
+    specs: $('#pSpecs').value.trim() || null,
     visible: $('#pVisible').checked,
     offer_price: offerRaw === '' ? null : Number(offerRaw),
     offer_until: offerRaw === '' ? null : ($('#pOfferUntil').value || null),
@@ -208,6 +225,21 @@ async function onSaveProduct(e) {
       if (r.error) throw r.error; saved = r.data;
       await db.storage.from(BUCKET).remove([oldPath]);
     }
+    const before = saved.images || [];
+    const paths = [];
+    for (const [k, x] of extras.entries()) {
+      if (x.path) { paths.push(x.path); continue; }
+      const path = `p${saved.id}-x${Date.now()}-${k}.jpg`;
+      const up = await db.storage.from(BUCKET).upload(path, x.blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+      if (up.error) throw up.error;
+      paths.push(path); extras[k] = { path };
+    }
+    if (paths.join('|') !== before.join('|')) {
+      const r = await db.from('products').update({ images: paths }).eq('id', saved.id).select().single();
+      if (r.error) throw r.error; saved = r.data;
+      const gone = before.filter(x => !paths.includes(x) && !x.startsWith('images/'));
+      if (gone.length) await db.storage.from(BUCKET).remove(gone);
+    }
     const i = PRODUCTS.findIndex(p => p.id === saved.id);
     if (i >= 0) PRODUCTS[i] = saved; else PRODUCTS.push(saved);
     $('#editor').hidden = true; renderProducts(); toast('اتحفظ ✔');
@@ -219,7 +251,8 @@ async function onDeleteProduct() {
   if (!(await askConfirm(`تمسح "${editing.name}" من الموقع خالص؟ مش هينفع ترجّعه.`))) return;
   const r = await db.from('products').delete().eq('id', editing.id);
   if (r.error) return toast(arErr(r.error));
-  if (editing.image_path) await db.storage.from(BUCKET).remove([editing.image_path]);
+  const files = [editing.image_path, ...(editing.images || [])].filter(x => x && !x.startsWith('images/'));
+  if (files.length) await db.storage.from(BUCKET).remove(files);
   PRODUCTS = PRODUCTS.filter(p => p.id !== editing.id);
   $('#editor').hidden = true; renderProducts(); toast('اتمسح');
 }
@@ -385,6 +418,8 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#addProduct').addEventListener('click', () => openEditor(null));
   $('#closeEditor').addEventListener('click', () => { $('#editor').hidden = true; });
   $('#pFile').addEventListener('change', onPickPhoto);
+  $('#pExtraFile').addEventListener('change', onPickExtras);
+  $('#pExtraList').addEventListener('click', (e) => { const b = e.target.closest('[data-xdel]'); if (!b) return; extras.splice(Number(b.dataset.xdel), 1); renderExtras(); });
   $('#pOffer').addEventListener('input', () => { if ($('#pOffer').value.trim() && !$('#pOfferUntil').value) $('#pOfferUntil').value = nextFriday(); });
   $('#pRemovePhoto').addEventListener('click', () => { newPhoto = null; removePhoto = true; setPhotoPreview(''); });
   $('#pForm').addEventListener('submit', onSaveProduct);

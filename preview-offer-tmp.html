@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=18">
+  <link rel="stylesheet" href="css/style.css?v=19">
 </head>
 <body>
 
@@ -47,6 +47,8 @@
   </div>
   <div class="cat-bar" id="catBar" aria-label="الأقسام"></div>
 </header>
+
+<section class="product-view" id="productView" hidden aria-live="polite"></section>
 
 <main>
 <!-- ===== Hero ===== -->
@@ -237,10 +239,10 @@
 
 <div class="toast" id="toast"></div>
 
-<script>(()=>{const f=window.fetch;window.fetch=async(...a)=>{const r=await f(...a);const u=String(a[0]&&a[0].url||a[0]);if(!u.includes('/rest/v1/products'))return r;const j=await r.clone().json();if(Array.isArray(j))j.forEach(p=>{if(p.id==143){p.offer_price=350;p.offer_until='2026-12-18';}});return new Response(JSON.stringify(j),{status:r.status,headers:r.headers});};})();</script>
+<script>(()=>{const f=window.fetch;window.fetch=async(...a)=>{const r=await f(...a);const u=String(a[0]&&a[0].url||a[0]);if(!u.includes('/rest/v1/products'))return r;const j=await r.clone().json();if(Array.isArray(j))j.forEach(p=>{if(p.id==143){p.offer_price=350;p.offer_until='2026-12-18';p.specs='تايب سي لتايب سي\nشحن سريع 60 وات\nطول متر\nمقاوم للثني 12 ألف مرة';p.images=['images/products/p300.jpg','images/products/p299.jpg'];}});return new Response(JSON.stringify(j),{status:r.status,headers:r.headers});};})();</script>
 <script src="js/vendor/supabase.js"></script>
 <script src="js/config.js?v=11"></script>
-<script src="js/app.js?v=16"></script>
+<script src="js/app.js?v=17"></script>
 <script src="js/chat.js?v=10"></script>
 </body>
 </html>

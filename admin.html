@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/admin.css?v=9">
+  <link rel="stylesheet" href="css/admin.css?v=10">
 </head>
 <body>
 
@@ -160,6 +160,13 @@
       <p class="muted">الموقع هيكتب "سعر العرض بدل السعر العادي". لما اليوم ده يعدّي، العرض بيتشال لوحده والسعر العادي يرجع. عشان توقف العرض بدري، امسح سعر العرض واحفظ.</p>
     </div>
     <label>وصف (اختياري)<textarea id="pDesc" rows="3" maxlength="2000"></textarea></label>
+    <label>المواصفات (اختياري)<textarea id="pSpecs" rows="5" maxlength="3000" placeholder="كل مواصفة في سطر، مثلاً:&#10;بلوتوث 5.4&#10;البطارية تقعد 4 ساعات&#10;اللون أبيض"></textarea></label>
+    <div class="extra-photos">
+      <h3>صور زيادة للمنتج (لحد 8)</h3>
+      <div class="xlist" id="pExtraList"></div>
+      <label class="btn ghost file">➕ ضيف صور زيادة<input type="file" id="pExtraFile" accept="image/*" multiple hidden></label>
+      <p class="muted">الصور دي بتظهر في صفحة المنتج تحت الصورة الأساسية.</p>
+    </div>
     <label class="check"><input type="checkbox" id="pVisible"> يظهر في الموقع</label>
     <p id="pMsg" class="msg" role="status"></p>
     <div class="row">
@@ -184,6 +191,6 @@
 
 <script src="js/vendor/supabase.js"></script>
 <script src="js/config.js?v=7"></script>
-<script src="js/admin.js?v=9"></script>
+<script src="js/admin.js?v=10"></script>
 </body>
 </html>
