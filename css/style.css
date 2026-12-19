@@ -342,7 +342,7 @@ body.cart-open{overflow:hidden}
 [hidden]{display:none!important}
 .hero-text h1{text-wrap:balance}
 .review strong{display:inline-block;unicode-bidi:isolate}
-#phonesSec,#services,#cats,#products,#reviews,#contact{scroll-margin-top:120px}
+#services,#cats,#products,#reviews,#contact{scroll-margin-top:120px}
 @media (max-width:760px){
   .block-head{flex-wrap:wrap;row-gap:6px}
   .block-head .count{font-size:14px}
@@ -388,3 +388,11 @@ body.pv-open main,body.pv-open .footer,body.pv-open .rating-strip{display:none}
 .pv-related{margin-top:34px}
 .pv-missing{text-align:center;padding:60px 0;display:grid;gap:16px;justify-items:center}
 @media(max-width:820px){.pv-grid{grid-template-columns:1fr;gap:16px}.pv-related .products-grid{grid-template-columns:repeat(2,1fr)}}
+/* website 30% discount */
+.web-deal{display:inline-block;margin:10px 0 4px;padding:8px 14px;border-radius:999px;background:rgba(76,175,80,.14);border:1px solid rgba(76,175,80,.45);color:#8fe39a;font-weight:800;font-size:15px}
+#products .web-deal{display:block;text-align:center;margin:0 0 12px}
+.p-web{display:block;color:#8fe39a;font-size:13px;font-weight:700;margin-top:2px}
+.p-web b{font-size:15px}
+.pv-price + .p-web,.p-until + .p-web{font-size:15px;margin-bottom:8px}
+.pv-price + .p-web b,.p-until + .p-web b{font-size:19px}
+.cs-off{color:#8fe39a}

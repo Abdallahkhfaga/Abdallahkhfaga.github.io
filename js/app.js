@@ -20,6 +20,9 @@ const showPrices = () => S.show_prices === 'yes';
 const cairoToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
 const onOffer = (p) => p.offer_price != null && p.price != null && Number(p.offer_price) < Number(p.price) && (!p.offer_until || p.offer_until >= cairoToday());
 const unitPrice = (p) => onOffer(p) ? Number(p.offer_price) : Number(p.price);
+const WEB_OFF = 0.30;
+const webPrice = (n) => Math.round(Number(n) * (1 - WEB_OFF));
+const webLine = (p) => `<small class="p-web">بخصم الموقع 30%: <b>${money(webPrice(unitPrice(p)))}</b></small>`;
 const shortDate = (d) => { const [y, m, dd] = d.split('-'); return `${+dd}/${+m}`; };
 const countLabel = (n) => n === 1 ? 'منتج واحد' : n === 2 ? 'منتجين' : (n >= 3 && n <= 10) ? `${n} منتجات` : `${n} منتج`;
 
@@ -81,7 +84,9 @@ function renderCart() {
     </div>`;
   }).join('');
   sum.innerHTML = `<div class="cs-row"><span>عدد القطع</span><b>${cartCount()}</b></div>
-    <div class="cs-row cs-total"><span>الإجمالي</span><b>${total ? money(total) : '—'}</b></div>
+    ${total ? `<div class="cs-row"><span>المجموع</span><b>${money(total)}</b></div>
+    <div class="cs-row cs-off"><span>خصم الموقع 30%</span><b>− ${money(total - webPrice(total))}</b></div>` : ''}
+    <div class="cs-row cs-total"><span>الإجمالي بعد الخصم</span><b>${total ? money(webPrice(total)) : '—'}</b></div>
     ${unpriced ? `<p class="cs-hint">${unpriced === 1 ? 'منتج واحد من غير سعر، وهنقولك سعره' : unpriced + ' منتجات من غير سعر، وهنقولك أسعارهم'} على واتساب.</p>` : ''}
     <p class="cs-hint">الإجمالي من غير التوصيل.</p>`;
 }
@@ -110,7 +115,9 @@ function sendOrder(e) {
     return `${i + 1}. ${p.name} × ${qty}${priced ? ` = ${money(unitPrice(p) * qty)}${onOffer(p) ? ' (عرض)' : ''}` : ' (اسأل على السعر)'}`;
   });
   const msg = [`طلب جديد من موقع ${shopName()}`, '', ...items, '',
-    `الإجمالي: ${total ? money(total) : 'هيتحدد'} (من غير التوصيل)`, '',
+    ...(total ? [`المجموع: ${money(total)}`, `خصم الموقع 30%: − ${money(total - webPrice(total))}`, `الإجمالي بعد الخصم: ${money(webPrice(total))} (من غير التوصيل)`]
+      : ['الإجمالي: هيتحدد (من غير التوصيل)']),
+    'طلب من الموقع: عليه خصم 30% على كل حاجة', '',
     `الاسم: ${name}`, `الموبايل: ${phone}`, `العنوان: ${addr}`, ...(note ? [`ملاحظات: ${note}`] : [])].join('\n');
   track('whatsapp', { detail: 'طلب من السلة' });
   const url = waLink(msg);
@@ -197,6 +204,7 @@ function cardHtml(p) {
           ${offer ? `<span class="p-price">${money(p.offer_price)}</span><s class="p-old">بدل ${money(p.price)}</s>`
             : hasPrice ? `<span class="p-price">${money(p.price)}</span>` : '<span class="p-ask">اسأل على السعر</span>'}
         </div>
+        ${hasPrice ? webLine(p) : ''}
         ${offer && p.offer_until ? `<small class="p-until">العرض لحد ${shortDate(p.offer_until)}</small>` : ''}
         <div class="p-actions">
           <button type="button" class="add-btn${CART[p.id] ? ' in-cart' : ''}" data-add="${p.id}">${CART[p.id] ? `✓ في السلة (${CART[p.id]})` : '🛒 أضف للسلة'}</button>
@@ -219,8 +227,8 @@ let pvScroll = 0, pvFrom = '', lastHash = location.hash;
 function productIdFromHash() { const m = location.hash.match(/^#p-(\d+)$/); return m ? m[1] : null; }
 function priceBlock(p) {
   const hasPrice = showPrices() && p.price != null, offer = hasPrice && onOffer(p);
-  if (offer) return `<div class="pv-price"><b>${money(p.offer_price)}</b><s>بدل ${money(p.price)}</s></div>${p.offer_until ? `<p class="p-until">العرض لحد ${shortDate(p.offer_until)}</p>` : ''}`;
-  return hasPrice ? `<div class="pv-price"><b>${money(p.price)}</b></div>` : '<div class="pv-price"><span class="p-ask">اسأل على السعر واتساب</span></div>';
+  if (offer) return `<div class="pv-price"><b>${money(p.offer_price)}</b><s>بدل ${money(p.price)}</s></div>${p.offer_until ? `<p class="p-until">العرض لحد ${shortDate(p.offer_until)}</p>` : ''}${webLine(p)}`;
+  return hasPrice ? `<div class="pv-price"><b>${money(p.price)}</b></div>${webLine(p)}` : '<div class="pv-price"><span class="p-ask">اسأل على السعر واتساب</span></div>';
 }
 function showProduct(id) {
   const p = productById(id);
